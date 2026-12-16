@@ -1,0 +1,103 @@
+name: Build FLASH Browser APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          rsync -a \
+            --exclude='.git' --exclude='.github' --exclude='node_modules' \
+            --exclude='www' --exclude='android' \
+            --exclude='package*.json' --exclude='capacitor.config.json' \
+            --exclude='README*' --exclude='*.yml.txt' --exclude='*.txt' --exclude='*.zip' \
+            ./ www/
+          test -f www/index.html
+          sed -i "s/__BUILD__/${{ github.run_number }}/g" www/index.html
+          ls -la www
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Add Android permissions and cleartext support
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          if 'usesCleartextTraffic' not in s:
+              s = s.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          perms = [
+              'android.permission.INTERNET',
+              'android.permission.ACCESS_NETWORK_STATE',
+              'android.permission.CAMERA',
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.ACCESS_COARSE_LOCATION',
+              'android.permission.ACCESS_FINE_LOCATION',
+          ]
+          add = ''
+          for q in perms:
+              if q not in s:
+                  add += '    <uses-permission android:name="%s" />\n' % q
+          for q, mx in (('android.permission.WRITE_EXTERNAL_STORAGE', '28'), ('android.permission.READ_EXTERNAL_STORAGE', '32')):
+              if q not in s:
+                  add += '    <uses-permission android:name="%s" android:maxSdkVersion="%s" />\n' % (q, mx)
+          if 'android.hardware.camera' not in s:
+              add += '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+          s = s.replace('<application', add + '    <application', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -c "uses-permission" android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.CAMERA" android/app/src/main/AndroidManifest.xml
+          grep -q "usesCleartextTraffic" android/app/src/main/AndroidManifest.xml
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk FLASH-Browser.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLASH-Browser-APK
+          path: FLASH-Browser.apk
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: FLASH Browser build ${{ github.run_number }}
+          files: FLASH-Browser.apk
