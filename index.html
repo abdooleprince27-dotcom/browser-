@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>FLASH Browser – متصفح البرق</title>
+<style>
+:root{--bg:#05060a;--s1:#0e1018;--s2:#171a25;--s3:#222636;--tx:#fff;--tx2:#9aa3b8;--ac:#2f7bff;--ac2:#8b5cf6;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--bd:#242838;--r:16px;--fs:100%}
+[data-theme=light]{--bg:#f4f6fb;--s1:#fff;--s2:#eef1f8;--s3:#e1e6f2;--tx:#0b1020;--tx2:#5b6479;--bd:#d9deea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;font-size:var(--fs);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+#app.priv #top{border-bottom:2px solid var(--ac2)}
+#top{display:none;background:var(--s1);padding:6px 8px;gap:6px;align-items:center;border-bottom:1px solid var(--bd);position:relative}
+#top.on{display:flex}
+#main{flex:1;overflow:auto;overscroll-behavior:contain;padding:14px 14px 18px;position:relative}
+#bw{flex:1;display:none;flex-direction:column;position:relative;min-height:0}
+#bw.on{display:flex}
+#frameBox{flex:1;position:relative;min-height:0;background:#fff}
+#fr{width:100%;height:100%;border:0;background:#fff;display:block}
+#nav{display:flex;background:var(--s1);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:var(--tx2);font-size:.7rem;min-height:56px;position:relative}
+#nav button.on{color:var(--ac)}
+#nav svg{width:24px;height:24px}
+.badge{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);background:var(--ac);color:#fff;border-radius:99px;font-size:.65rem;padding:0 5px;min-width:16px;text-align:center}
+.ib{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);flex:none}
+.ib:active,.btn:active,.chip:active{opacity:.6}
+.ib[disabled]{opacity:.3}
+.ib svg{width:22px;height:22px}
+.urlbox{flex:1;min-width:0;background:var(--s2);border-radius:12px;height:42px;display:flex;align-items:center;gap:6px;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start;font-size:.9rem}
+.urlbox span{overflow:hidden;text-overflow:ellipsis}
+.prog{position:absolute;bottom:-1px;inset-inline:0;height:3px;background:transparent}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .25s}
+.btn{background:var(--ac);color:#fff;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.alt{background:var(--s3);color:var(--tx)}
+.btn.dng{background:var(--err)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:10px}
+.chip{background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:8px 14px;white-space:nowrap;font-size:.85rem;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:12px;margin-bottom:12px}
+h1,h2,h3{margin:0 0 10px}h2{font-size:1.05rem}h3{font-size:.95rem}
+.muted{color:var(--tx2);font-size:.82rem}
+.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px;font-weight:800;font-size:1.6rem;letter-spacing:1px}
+.logo svg{width:46px;height:46px}
+.tag{text-align:center;color:var(--tx2);font-size:.75rem;letter-spacing:2px;margin-bottom:14px}
+.sbar{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--bd);border-radius:18px;padding:6px 8px;min-height:54px}
+.sbar input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:1rem;padding:8px 4px}
+.sbar:focus-within{border-color:var(--ac);box-shadow:0 0 0 2px #2f7bff33}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.site{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.72rem;text-align:center;min-width:0;padding:6px 2px;border-radius:12px}
+.site b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;color:#fff;flex:none}
+.li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd);min-height:56px}
+.li:last-child{border:0}
+.li .tx{flex:1;min-width:0}
+.li .tx b,.li .tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li .tx span{color:var(--tx2);font-size:.78rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.w{background:var(--warn)}.dot.o{background:var(--err)}
+.bar{height:6px;border-radius:9px;background:var(--s3);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0}
+.nb{position:fixed;inset:0;z-index:50;display:none}
+.nb.on{display:block}
+.back{position:absolute;inset:0;background:#000a}
+.sheet{position:absolute;bottom:0;inset-inline:0;max-height:92dvh;overflow:auto;background:var(--s1);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);animation:up .18s ease-out}
+.sheet.full{top:0;max-height:none;border-radius:0;padding-top:calc(12px + env(safe-area-inset-top))}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.sh-h h2{margin:0}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu button{background:var(--s2);border-radius:14px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;min-height:76px;text-align:center}
+.menu button .e{font-size:1.5rem}
+.menu button[disabled]{opacity:.35}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--bd);min-height:54px}
+.set:last-child{border:0}
+.set small{display:block;color:var(--tx2);font-size:.75rem;margin-top:2px}
+.set select,.fld{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;max-width:55%;outline:0;min-height:42px}
+.fld{width:100%;max-width:none;margin:4px 0 10px;display:block}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:2}
+.sw i{position:absolute;inset:0;background:var(--s3);border-radius:99px;transition:.15s}
+.sw i:before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--ac)}
+.sw input:checked+i:before{inset-inline-start:23px}
+.toasts{position:fixed;bottom:84px;inset-inline:12px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+.toast{background:var(--s3);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;max-width:560px;font-size:.88rem;box-shadow:0 6px 20px #0006;pointer-events:auto}
+.toast.err{border-color:var(--err)}.toast.ok{border-color:var(--ok)}
+.banner{background:var(--s2);border-bottom:1px solid var(--bd);padding:8px 10px;font-size:.82rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.banner.w{background:#f59e0b22}.banner.p{background:#8b5cf622}.banner.e{background:#ef444422}
+.splash{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .3s}
+.splash svg{width:96px;height:96px;animation:pul 1s ease-in-out infinite alternate}
+@keyframes pul{to{transform:scale(1.08)}}
+.tabg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tabc{background:var(--s1);border:1px solid var(--bd);border-radius:14px;overflow:hidden;position:relative}
+.tabc.on{border-color:var(--ac)}.tabc.pv{border-color:var(--ac2)}
+.tabc .pv{height:84px;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.tabc .ft{padding:8px;font-size:.78rem;min-height:56px}
+.tabc .x{position:absolute;top:4px;inset-inline-end:4px;background:#000a;color:#fff;width:32px;height:32px;border-radius:50%}
+.rd{padding:6px 4px 40px;max-width:720px;margin:auto}
+.rd img{max-width:100%;height:auto;border-radius:8px}
+.rd h1{font-size:1.5em}
+.rd pre{overflow:auto;background:#8882;padding:8px;border-radius:8px}
+.rd blockquote{border-inline-start:3px solid var(--ac);margin:1em 0;padding-inline-start:12px;color:var(--tx2)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.7rem;background:var(--s3);color:var(--tx2)}
+.pill.p{background:var(--ac2);color:#fff}
+pre.pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;line-height:1.7;font-size:.85rem}
+.empty{text-align:center;color:var(--tx2);padding:36px 10px}
+.empty .e{font-size:2.2rem;display:block;margin-bottom:8px}
+.sug{background:var(--s1);border:1px solid var(--bd);border-radius:14px;margin-top:10px;overflow:hidden}
+.sug button{display:flex;gap:10px;align-items:center;width:100%;padding:12px;text-align:start;border-bottom:1px solid var(--bd);min-height:46px}
+.sug button:last-child{border:0}
+.sug button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-img{max-width:100%;max-height:220px;display:block;margin:8px auto;border-radius:10px}
+.lt{direction:ltr;text-align:left}
+
+[dir=rtl] .flip{transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<div id="splash" class="splash"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg0)"/><path d="M36 8L16 36h13l-3 20 22-30H35z" fill="#fff"/></svg><b style="font-size:1.6rem;letter-spacing:2px">FLASH Browser</b><span class="muted" style="letter-spacing:2px">THE WEB. AT LIGHT SPEED.</span></div>
+<div id="app"><div id="top"></div><main id="main"></main><div id="bw"><div id="bn"></div><div id="frameBox"><iframe id="fr" name="fr" referrerpolicy="no-referrer" title="page"></iframe><div id="errBox" style="display:none;position:absolute;inset:0;background:var(--bg);align-items:center;justify-content:center;overflow:auto;padding:12px"></div></div></div><nav id="nav"></nav></div>
+<div id="layer"></div><div class="toasts" id="toasts"></div>
+<script type="text/plain" id="desc">اسم التطبيق: FLASH Browser – متصفح البرق
+
+1. التعريف العام بالتطبيق
+FLASH Browser هو متصفح إنترنت متطور يهدف إلى تقديم تجربة تصفح سريعة وسلسة وذكية، مع التركيز على تقليل استهلاك بيانات الإنترنت وتحسين أداء تحميل صفحات الويب، خصوصاً عند استخدام شبكات الاتصال الضعيفة أو غير المستقرة.
+يجمع التطبيق بين محرك تصفح حقيقي، ونظام بحث متعدد المحركات، ومدير تنزيلات، وأدوات لحماية الخصوصية، ونظام متقدم لإدارة التبويبات، بالإضافة إلى تقنيات ذكية لتحسين استخدام موارد الجهاز والشبكة.
+لا يقتصر FLASH Browser على فتح المواقع، بل يوفر بيئة متكاملة للبحث والاستكشاف وقراءة المحتوى ومشاهدة الفيديوهات وتنزيل الملفات وحفظ الصفحات والعودة إليها لاحقاً.
+يهدف التطبيق إلى جعل جميع عمليات التصفح متاحة من مكان واحد، دون الحاجة إلى التنقل باستمرار بين تطبيقات وخدمات متعددة.
+2. الهوية البصرية وتجربة المستخدم
+يتميز FLASH Browser بهوية بصرية مستقبلية تعكس السرعة والتكنولوجيا والاحترافية.
+الألوان الأساسية:
+الأسود العميق للخلفيات.
+الرمادي الفحمي للعناصر الثانوية.
+الأزرق الكهربائي للعناصر التفاعلية.
+البنفسجي لإبراز بعض التأثيرات.
+الأبيض للنصوص والعناوين.
+يجب أن يكون التصميم:
+عصرياً واحترافياً.
+بسيطاً وسهل الاستخدام.
+سريع الاستجابة.
+قليل المؤثرات غير الضرورية.
+مناسباً للهواتف والشاشات الصغيرة.
+متناسقاً في جميع صفحات التطبيق.
+يجب توفير الوضع الداكن والوضع الفاتح، مع إمكانية ضبط مظهر التطبيق تلقائياً حسب إعدادات الجهاز.
+تكون الرسوم المتحركة خفيفة وسريعة، دون التأثير على أداء التطبيق أو استهلاك البطارية.
+3. الصفحة الرئيسية HOME SCREEN
+تعتبر الصفحة الرئيسية نقطة البداية لجميع عمليات البحث والتصفح.
+تحتوي على العناصر التالية:
+أولاً: شعار التطبيق عرض شعار FLASH Browser بشكل أنيق في أعلى الصفحة، مع إمكانية إظهار حالة الاتصال بالإنترنت.
+ثانياً: شريط البحث الموحد شريط بحث كبير يسمح للمستخدم بإدخال:
+عنوان موقع إلكتروني.
+كلمات البحث.
+سؤال كامل.
+اسم تطبيق أو خدمة.
+عبارة بحث عن صورة أو فيديو أو خبر.
+يتعرف التطبيق تلقائياً على نوع الإدخال.
+عند إدخال رابط صحيح، ينتقل مباشرة إلى الموقع.
+عند كتابة عبارة أو سؤال، ينفذ البحث باستخدام محرك البحث المحدد.
+ثالثاً: محركات البحث السريعة
+عرض اختصارات تسمح بتغيير محرك البحث مباشرة، مثل:
+Google، Bing، Yahoo، DuckDuckGo، Brave Search، Yandex، Ecosia، Startpage.
+مع إمكانية تحديد محرك البحث الافتراضي من الإعدادات.
+رابعاً: المواقع المفضلة
+عرض اختصارات للمواقع التي يضيفها المستخدم يدوياً، مع إمكانية:
+إضافة موقع جديد.
+حذف موقع.
+تعديل اسمه.
+تغيير الأيقونة.
+ترتيب المواقع.
+إنشاء مجموعات للمواقع.
+خامساً: المواقع الأكثر زيارة
+عرض المواقع التي يزورها المستخدم باستمرار، مع إمكانية تعطيل هذه الميزة من إعدادات الخصوصية.
+سادساً: آخر عمليات البحث
+إظهار عمليات البحث الأخيرة لتسهيل العودة إليها، مع إمكانية حذف عنصر واحد أو مسح السجل بالكامل.
+سابعاً: حالة الإنترنت
+مؤشر صغير يعرض حالة الاتصال الحالية، وزمن الاستجابة التقريبي، ومدى استقرار الشبكة.
+4. محرك البحث الموحد UNIVERSAL SEARCH
+يوفر FLASH Browser نظام بحث موحداً يسمح باستخدام مجموعة كبيرة من محركات البحث العالمية من خلال واجهة واحدة.
+محركات البحث المدعومة:
+Google.
+Microsoft Bing.
+Yahoo.
+DuckDuckGo.
+Brave Search.
+Yandex.
+Ecosia.
+Startpage.
+Wikipedia.
+YouTube.
+Google Images.
+Google News.
+Google Maps.
+طريقة التشغيل:
+يفتح المستخدم الصفحة الرئيسية.
+يضغط على شريط البحث.
+يكتب الكلمات أو السؤال أو عنوان الموقع.
+يحدد محرك البحث من الاختصارات أو من قائمة المحركات.
+يضغط على زر البحث.
+تظهر النتائج داخل صفحة المتصفح.
+يستطيع فتح أي نتيجة أو الرجوع إلى النتائج السابقة.
+خصائص البحث:
+البحث النصي.
+البحث عن المواقع.
+البحث عن الصور.
+البحث عن الفيديوهات.
+البحث عن الأخبار.
+البحث عن الخرائط.
+البحث عن المقالات والمعلومات.
+اقتراح الكلمات أثناء الكتابة.
+إكمال عبارات البحث تلقائياً.
+الاحتفاظ بسجل عمليات البحث.
+مسح سجل البحث.
+تغيير محرك البحث بسرعة.
+يجب أن يعتمد التطبيق على واجهات البحث والروابط الرسمية لكل خدمة، مع احترام سياسات الاستخدام الخاصة بها.
+5. نظام السرعة الفائقة FLASH SPEED ENGINE
+هذا هو العنصر الأساسي الذي يميز التطبيق.
+يستخدم النظام مجموعة من تقنيات تحسين الأداء لتقليل زمن الانتظار واستهلاك موارد الجهاز.
+الوظائف:
+التخزين المؤقت للصفحات والموارد المسموح بتخزينها.
+إعادة استخدام الملفات المحفوظة بدلاً من تحميلها مجدداً عند صلاحية النسخة.
+التحميل الكسول للصور والعناصر التي لا تظهر على الشاشة.
+تهيئة الاتصالات بالموارد المطلوبة عند الحاجة.
+تحسين تحميل الخطوط والصور.
+تأجيل تحميل العناصر غير الضرورية.
+تقليل العمليات المتكررة.
+تحسين إدارة الذاكرة.
+تحسين التنقل بين الصفحات.
+عرض المحتوى تدريجياً عند وصوله.
+طريقة العمل:
+عندما يفتح المستخدم موقعاً إلكترونياً، يبدأ التطبيق بإنشاء اتصال آمن بالموقع، ثم يحمّل الموارد المطلوبة لعرض الصفحة.
+تتم معالجة الموارد وفق أهميتها، بحيث تظهر العناصر الأساسية أولاً، وتُحمّل العناصر الثانوية تدريجياً.
+عند زيارة الموقع مرة أخرى، يمكن الاستفادة من البيانات المخزنة مؤقتاً عندما تكون صالحة، بدلاً من تنزيلها كلها من جديد.
+لا يضمن النظام تحميل جميع المواقع بسرعة واحدة، لأن السرعة تتأثر بالخادم وجودة الشبكة وحجم الصفحة.
+6. أوضاع التصفح الذكية SMART BROWSING MODES
+يوفر التطبيق ثلاثة أوضاع رئيسية:
+FAST MODE – الوضع السريع
+الوضع الافتراضي المصمم لتقديم تجربة تصفح طبيعية وسريعة.
+خصائصه:
+تحميل المحتوى الطبيعي للمواقع.
+دعم الصور والفيديوهات.
+تخزين الموارد المؤقتة.
+تحميل العناصر عند الحاجة.
+الحفاظ على جودة عرض المواقع.
+تحسين التنقل بين الصفحات.
+EXTREME MODE – وضع السرعة القصوى
+وضع مخصص لتقليل وقت الانتظار والموارد غير الضرورية.
+خصائصه:
+تحميل النصوص والعناصر الأساسية مبكراً.
+تأجيل الصور البعيدة عن منطقة العرض.
+تعطيل التحريكات غير الضرورية حيثما أمكن.
+تقليل بعض الموارد الثقيلة.
+تحسين التحميل التدريجي.
+تقليل استهلاك الذاكرة.
+يجب ألا يؤدي هذا الوضع إلى تعطيل الوظائف الأساسية للمواقع دون إظهار خيار للمستخدم.
+DATA SAVER – وضع توفير البيانات
+وضع مخصص للمستخدمين الذين يمتلكون باقات إنترنت محدودة.
+خصائصه:
+إيقاف التحميل التلقائي للصور اختيارياً.
+منع تشغيل الفيديوهات تلقائياً.
+تقليل جودة الصور حيث تتوفر نسخ أصغر.
+تأجيل تحميل المحتوى غير الضروري.
+عرض النصوص أولاً.
+توفير عداد تقريبي للبيانات المستخدمة.
+توفير إمكانية استثناء مواقع محددة من التوفير.
+يمكن التبديل بين الأوضاع دون الحاجة إلى إعادة تشغيل التطبيق.
+7. وضع الإنترنت الضعيف WEAK NETWORK MODE
+ميزة أساسية في FLASH Browser.
+تم تصميم هذا الوضع للتعامل مع:
+شبكات 2G.
+شبكات 3G البطيئة.
+شبكات 4G ذات الإشارة الضعيفة.
+الاتصالات غير المستقرة.
+حالات ارتفاع زمن الاستجابة.
+الانقطاع المؤقت للإنترنت.
+طريقة التشغيل:
+يستطيع النظام مراقبة حالة الاتصال والاستفادة من مؤشرات الشبكة المتاحة لتقدير جودة الاتصال.
+عندما يكتشف اتصالاً ضعيفاً، يقترح الانتقال إلى وضع توفير البيانات أو يفعّله وفق إعدادات المستخدم.
+عند تشغيل الوضع:
+إعطاء الأولوية للنصوص.
+تأجيل تحميل الصور.
+إيقاف تشغيل الفيديو تلقائياً.
+تقليل تحميل العناصر الثقيلة.
+عرض المحتوى تدريجياً.
+الاحتفاظ بنسخ مؤقتة صالحة.
+إعادة المحاولة عند فشل الاتصال.
+إظهار رسالة توضح حالة التحميل.
+السماح بإعادة تحميل الصفحة يدوياً.
+يجب أن تكون هناك إمكانية لتحميل الصور أو الفيديوهات يدوياً حتى في وضع الاتصال الضعيف.
+8. محرك التبويبات المتقدم TAB MANAGER
+يوفر التطبيق نظاماً متكاملاً لإدارة عدد كبير من صفحات الإنترنت.
+الوظائف:
+فتح تبويب جديد.
+إغلاق التبويب الحالي.
+التنقل بين التبويبات.
+استعادة التبويبات المغلقة حديثاً.
+عرض معاينة للتبويبات.
+إعادة تحميل تبويب محدد.
+نسخ رابط التبويب.
+مشاركة رابط الصفحة.
+فتح رابط في تبويب جديد.
+فتح روابط متعددة.
+تنظيم التبويبات.
+إغلاق جميع التبويبات.
+فتح وضع التصفح الخاص.
+يجب أن يحافظ التطبيق على استقرار الذاكرة عند فتح عدد كبير من التبويبات.
+يمكن تعليق التبويبات غير المستخدمة لتقليل استهلاك الذاكرة، مع محاولة استعادتها عند العودة إليها.
+9. إدارة التنزيلات DOWNLOAD MANAGER
+مدير تنزيلات متكامل يسمح بتحميل الملفات من المواقع المدعومة.
+أنواع الملفات:
+PDF.
+ZIP.
+RAR.
+MP3.
+MP4.
+JPG.
+PNG.
+APK.
+DOCX.
+XLSX.
+ملفات أخرى يدعمها النظام.
+الخصائص:
+عرض اسم الملف.
+عرض حجم الملف.
+عرض نسبة التقدم.
+عرض سرعة التنزيل.
+عرض الوقت المتبقي التقديري.
+إيقاف التنزيل مؤقتاً عندما يدعم ذلك.
+استئناف التنزيل عندما يسمح الخادم بذلك.
+إلغاء التنزيل.
+حذف الملفات المكتملة.
+فتح الملف بعد تنزيله.
+مشاركة الملف.
+عرض الملفات حسب نوعها.
+الوصول إلى مجلد التنزيلات.
+يجب دعم تنزيلات متعددة مع إمكانية تحديد عدد التنزيلات المتزامنة لتجنب استهلاك كامل سرعة الشبكة.
+10. التصفح دون إنترنت OFFLINE BROWSING
+يوفر التطبيق إمكانية حفظ صفحات الويب وقراءتها في وقت لاحق دون اتصال بالإنترنت.
+طريقة التشغيل:
+يفتح المستخدم الصفحة المطلوبة.
+يضغط على زر حفظ الصفحة.
+يخزن التطبيق نسخة محلية قابلة للقراءة.
+ينتقل المستخدم إلى قسم الصفحات المحفوظة.
+يستطيع فتح الصفحة دون اتصال إذا اكتملت عملية حفظها وكانت مواردها متاحة.
+الخصائص:
+حفظ المقالات.
+حفظ النصوص.
+حفظ الصور المسموح بها.
+تنظيم الصفحات.
+إعادة تسمية الصفحات.
+حذف الصفحات.
+البحث داخل الصفحات المحفوظة.
+عرض تاريخ الحفظ.
+عرض حجم التخزين المستخدم.
+يجب توضيح أن الصفحات التفاعلية التي تعتمد على خدمات خارجية قد لا تعمل بالكامل دون اتصال.
+11. مانع الإعلانات TRACKER & AD BLOCKER
+يوفر النظام حماية اختيارية ضد بعض الإعلانات المزعجة والمتعقبات المعروفة.
+الخصائص:
+قوائم لحجب النطاقات المعروفة بالإعلانات.
+منع بعض أدوات التتبع.
+تقليل الاتصالات غير الضرورية.
+تحديث قوائم الحجب.
+إدارة الاستثناءات.
+السماح بالإعلانات في مواقع يحددها المستخدم.
+عرض عدد العناصر المحجوبة.
+يجب مراعاة أن بعض الإعلانات والمواقع قد تتأثر بالحجب، لذلك يجب توفير زر لتعطيل الحماية لموقع معين.
+12. التصفح الخفي INCOGNITO MODE
+يوفر التطبيق مساحة منفصلة للتصفح الخاص.
+عند تشغيلها:
+فتح تبويبات خاصة مستقلة.
+عدم إضافة سجل الجلسة الخاصة إلى سجل التصفح العادي.
+عدم حفظ ملفات تعريف ارتباط الجلسة الخاصة بعد إغلاقها.
+عدم حفظ بيانات النماذج الخاصة بشكل دائم.
+فصل بيانات الجلسة الخاصة عن التصفح العادي.
+يجب إظهار مؤشر واضح يدل على أن المستخدم في وضع التصفح الخاص.
+ملاحظة: وضع التصفح الخفي لا يجعل المستخدم مجهول الهوية أمام المواقع أو مزود الإنترنت.
+13. الوضع الذكي للقراءة READER MODE
+ميزة مخصصة لقراءة المقالات والمحتوى الطويل دون تشتيت.
+عند فتح مقال مدعوم، يستطيع المستخدم الضغط على زر وضع القراءة.
+يقوم التطبيق بعرض المحتوى الأساسي بتنسيق مريح يتضمن:
+عنوان المقال.
+النص الرئيسي.
+الصور الأساسية.
+حجم خط قابل للتعديل.
+نوع خط مناسب.
+تباعد الأسطر.
+تغيير الخلفية.
+الوضع الليلي.
+حفظ المقال.
+مشاركة المحتوى.
+يجب المحافظة على مصدر المقال ورابطه الأصلي.
+14. الترجمة الذكية PAGE TRANSLATION
+إمكانية ترجمة صفحات الويب باستخدام خدمة ترجمة موثوقة عند توفرها.
+الخصائص:
+اكتشاف لغة الصفحة عند الإمكان.
+اختيار اللغة المطلوبة.
+ترجمة الصفحة.
+العودة إلى اللغة الأصلية.
+حفظ اللغة المفضلة.
+دعم اللغات الشائعة، ومنها العربية والإنجليزية والفرنسية والإسبانية وغيرها بحسب خدمة الترجمة.
+يجب إظهار رسالة واضحة عند فشل الترجمة أو عدم توفر الخدمة.
+15. المساعد الذكي AI SEARCH ASSISTANT
+مساعد بحث اختياري يساعد المستخدم على الوصول إلى المعلومات وفهم نتائج البحث.
+الوظائف:
+تلخيص صفحات الويب.
+شرح المحتوى المعقد.
+تلخيص المقالات.
+استخراج النقاط المهمة.
+اقتراح أسئلة مرتبطة بالبحث.
+تقديم ملخص لعدة مصادر.
+عرض روابط المصادر المستخدمة.
+دعم اللغة العربية واللغات الأخرى.
+طريقة التشغيل:
+ينفذ المستخدم عملية بحث.
+يفتح المساعد الذكي.
+يحدد المستخدم المهمة المطلوبة.
+يحصل المساعد على المحتوى المتاح والمسموح باستخدامه.
+يقدم إجابة منظمة.
+يعرض المصادر والروابط للمراجعة.
+يتطلب هذا القسم خدمة ذكاء اصطناعي وواجهة API مناسبة، وقد يحتاج إلى اتصال بالإنترنت.
+16. البحث الصوتي والبحث بالصور
+البحث الصوتي:
+زر ميكروفون بجانب شريط البحث.
+طلب إذن الميكروفون عند الاستخدام.
+تحويل الصوت إلى نص عبر خدمة التعرف على الكلام المتاحة.
+عرض النص قبل البحث.
+إمكانية تعديله.
+تنفيذ البحث باستخدام المحرك المحدد.
+البحث بالصور:
+اختيار صورة من الجهاز.
+التقاط صورة بالكاميرا بعد الحصول على الإذن.
+إرسال الصورة إلى خدمة البحث المرئي المدعومة.
+عرض نتائج الصور المشابهة أو المعلومات ذات الصلة.
+يجب عدم رفع أي صورة إلى خدمة خارجية دون إعلام المستخدم.
+17. حماية الخصوصية والأمان SECURITY
+يضع FLASH Browser أمان المستخدم ضمن أولوياته.
+الخصائص:
+دعم اتصالات HTTPS.
+عرض تحذيرات المواقع غير الآمنة.
+توضيح معلومات شهادة الاتصال عند توفرها.
+التحكم في ملفات تعريف الارتباط.
+التحكم في أذونات المواقع.
+إدارة أذونات الكاميرا والميكروفون والموقع.
+حذف بيانات التصفح.
+حذف سجل البحث.
+إدارة الملفات المؤقتة.
+تعطيل الإشعارات للمواقع غير المرغوبة.
+منع النوافذ المنبثقة المزعجة حيثما أمكن.
+إعدادات حماية قابلة للتخصيص.
+لا يجوز للتطبيق تجاوز تحذيرات الشهادات أو تعطيل آليات التحقق من هوية المواقع.
+18. لوحة إعدادات التطبيق SETTINGS
+يجب أن تحتوي الإعدادات على أقسام منظمة:
+إعدادات البحث
+محرك البحث الافتراضي.
+إدارة محركات البحث.
+اقتراحات البحث.
+سجل البحث.
+البحث الصوتي.
+إعدادات السرعة
+الوضع السريع.
+وضع السرعة القصوى.
+وضع توفير البيانات.
+التحميل المسبق عند السماح به.
+إدارة التخزين المؤقت.
+إعدادات الخصوصية
+التصفح الخفي.
+ملفات تعريف الارتباط.
+حماية المتعقبات.
+حذف سجل التصفح.
+حذف بيانات المواقع.
+إعدادات التنزيلات
+مجلد التنزيلات.
+عدد التنزيلات المتزامنة.
+السؤال عن مكان الحفظ.
+إشعارات التنزيل.
+إعدادات العرض
+الوضع الداكن.
+الوضع الفاتح.
+حجم الخط.
+الصفحة الرئيسية.
+شريط الأدوات.
+إعدادات الشبكة
+الكشف عن الشبكة الضعيفة.
+التحميل عبر Wi-Fi.
+منع التحميل التلقائي للفيديو.
+توفير البيانات.
+إعادة المحاولة عند انقطاع الاتصال.
+إعدادات عامة
+اللغة.
+الإشعارات.
+الأذونات.
+تحديثات التطبيق.
+معلومات الإصدار.
+سياسة الخصوصية.
+شروط الاستخدام.
+19. طريقة تشغيل التطبيق من البداية إلى النهاية
+المرحلة الأولى: فتح التطبيق
+عند تشغيل FLASH Browser لأول مرة، تظهر شاشة افتتاحية بسيطة تحمل شعار التطبيق واسم FLASH Browser.
+بعدها ينتقل المستخدم إلى شاشة البداية.
+المرحلة الثانية: الإعداد الأولي
+يظهر للمستخدم:
+اختيار اللغة.
+اختيار المظهر الداكن أو الفاتح.
+تحديد محرك البحث الافتراضي.
+اختيار وضع التصفح الافتراضي.
+التعرف على مزايا توفير البيانات.
+يجب ألا يطلب التطبيق صلاحيات غير ضرورية في البداية.
+يتم طلب الإذن فقط عند تشغيل وظيفة تحتاج إليه، مثل الكاميرا أو الميكروفون.
+المرحلة الثالثة: تنفيذ أول عملية بحث
+يضغط المستخدم على شريط البحث.
+يكتب عبارة البحث.
+تظهر اقتراحات البحث.
+يحدد محرك البحث عند الحاجة.
+يضغط على زر البحث.
+تظهر صفحة النتائج داخل المتصفح.
+يختار النتيجة المناسبة.
+تفتح الصفحة المطلوبة.
+المرحلة الرابعة: تصفح المواقع
+بعد فتح الموقع، تظهر أدوات التنقل وشريط العنوان.
+يستطيع المستخدم:
+العودة إلى الصفحة السابقة.
+الانتقال إلى الصفحة التالية.
+تحديث الصفحة.
+نسخ الرابط.
+مشاركة الصفحة.
+حفظ الصفحة.
+إضافة الصفحة للمفضلة.
+فتح تبويب جديد.
+المرحلة الخامسة: التعامل مع الإنترنت الضعيف
+إذا أصبح الاتصال بطيئاً، يظهر مؤشر واضح للمستخدم.
+يمكنه تشغيل وضع الإنترنت الضعيف الذي يقلل تحميل العناصر الثقيلة ويعطي الأولوية للمحتوى الأساسي.
+إذا انقطع الاتصال، تظهر رسالة توضح المشكلة مع زر إعادة المحاولة.
+لا يعرض التطبيق صفحة على أنها مكتملة إذا لم يكتمل تحميلها فعلياً.
+المرحلة السادسة: تنزيل الملفات
+عندما يضغط المستخدم على رابط ملف:
+يكتشف التطبيق نوع الملف.
+يعرض معلومات التنزيل.
+يبدأ التحميل وفق إعدادات المستخدم.
+يعرض نسبة التقدم.
+يسمح بالإيقاف أو الإلغاء.
+يحفظ الملف في المكان المحدد.
+يوفر إمكانية فتح الملف أو مشاركته.
+المرحلة السابعة: حفظ الصفحات
+يمكن حفظ أي صفحة مدعومة للقراءة لاحقاً.
+تُخزن النسخة محلياً، ثم تظهر في قسم الصفحات المحفوظة.
+المرحلة الثامنة: إغلاق التطبيق واستعادته
+عند العودة إلى التطبيق، يستطيع المستخدم استعادة التبويبات العادية السابقة وفق إعداداته، بينما تظل جلسات التصفح الخاص منفصلة ولا تستعاد باعتبارها جلسات دائمة.
+20. واجهة التنقل الرئيسية
+يجب توفير شريط تنقل سفلي واضح يحتوي على:
+HOME: الصفحة الرئيسية.
+SEARCH: البحث.
+DOWNLOADS: التنزيلات.
+BOOKMARKS: المواقع المفضلة.
+TABS: التبويبات.
+أما الإعدادات والخصوصية والسجل والصفحات المحفوظة فتكون متاحة من قائمة الأدوات الرئيسية.
+يجب أن تكون جميع الأزرار قابلة للاستخدام فعلياً.
+21. الأداء والتوافق
+يجب تطوير التطبيق مع مراعاة النقاط التالية:
+استخدام محرك تصفح حقيقي وليس مجرد نافذة بحث.
+اعتماد Chromium أو Android WebView في نسخة Android.
+إدارة التبويبات بكفاءة.
+تقليل استهلاك RAM.
+تقليل استهلاك البطارية.
+تحسين سرعة بدء التشغيل.
+دعم الاتجاه العربي RTL.
+دعم اتجاه LTR.
+دعم الشاشات المختلفة.
+التعامل مع انقطاع الشبكة.
+عدم انهيار التطبيق عند فتح مواقع ثقيلة.
+حفظ الإعدادات محلياً.
+استخدام تخزين مؤقت منظم.
+عزل بيانات التصفح الخاص.
+معالجة أخطاء التحميل والتنزيل.
+يجب أن يحافظ المتصفح على وظائف المواقع قدر الإمكان، مع احترام قيود أمان الويب وعدم محاولة تجاوز سياسات المواقع.
+22. نظام الإشعارات والتنبيهات
+يجب أن يقدم التطبيق إشعارات مفيدة وغير مزعجة، مثل:
+اكتمال التنزيل.
+فشل تنزيل ملف.
+انقطاع الاتصال.
+استعادة الاتصال.
+امتلاء مساحة التخزين.
+وجود تحديث متاح للتطبيق.
+اكتشاف مشكلة أمان في الاتصال.
+يجب أن يستطيع المستخدم التحكم في أنواع الإشعارات.
+23. المزايا المستقبلية القابلة للإضافة
+يجب تصميم البنية لتسمح بإضافة وظائف جديدة دون إعادة بناء المشروع بالكامل:
+مزامنة الإشارات المرجعية بين الأجهزة.
+مزامنة التبويبات.
+حساب FLASH اختياري.
+VPN عبر خدمة موثوقة ومستقلة عند توفيرها.
+ترجمة مباشرة للفيديوهات المدعومة.
+مساعد ذكاء اصطناعي أكثر تقدماً.
+أدوات مطورين للمواقع.
+قارئ ملفات PDF مدمج.
+تخصيص شريط الأدوات.
+اختصارات لوحة المفاتيح.
+إضافات متصفح عند دعم المنصة لها.
+هذه وظائف مستقبلية وليست مزايا يجب الادعاء بأنها متوفرة قبل تنفيذها.
+24. المتطلبات الأساسية للتنفيذ
+يجب أن يكون FLASH Browser متصفحاً حقيقياً وقابلاً للاستخدام اليومي.
+يجب عدم الاكتفاء بواجهة رسومية تجريبية.
+كل خاصية ظاهرة للمستخدم يجب أن تكون مرتبطة بوظيفة فعلية.
+يجب اختبار:
+فتح المواقع المختلفة.
+تشغيل محركات البحث.
+التنقل بين التبويبات.
+التحميل والتنزيل.
+حفظ الصفحات.
+التصفح الخاص.
+وضع توفير البيانات.
+الاتصال الضعيف.
+استعادة الجلسة.
+إعدادات الخصوصية.
+تغيير اللغة والمظهر.
+التعامل مع الأخطاء.
+يجب ألا يتم عرض مؤشرات سرعة أو نسبة توفير بيانات أو نتائج حماية غير مستندة إلى قياس أو بيانات حقيقية.
+25. الرؤية النهائية للمنتج
+FLASH Browser ليس مجرد متصفح آخر، بل منصة تصفح متكاملة تهدف إلى منح المستخدم تحكماً أكبر في طريقة استخدام الإنترنت.
+يجمع بين:
+السرعة.
+سهولة الوصول.
+البحث الشامل.
+توفير البيانات.
+التصفح الذكي.
+الخصوصية.
+التنزيلات.
+القراءة دون اتصال.
+إدارة المواقع والتبويبات.
+الهدف هو بناء متصفح يستطيع المستخدم الاعتماد عليه في البحث والعمل والدراسة والترفيه والوصول إلى المعلومات، مع تجربة استخدام سلسة حتى عندما تكون موارد الجهاز أو جودة الاتصال محدودة.
+FLASH Browser
+THE WEB. AT LIGHT SPEED.
+سرعة في الوصول، ذكاء في التصفح، وتحكم كامل في تجربة الإنترنت.
+</script>
+<script>
+'use strict';
+/* ========= FLASH Browser — core ========= */
+var APP_NAME = 'FLASH Browser';
+var BUILD = '__BUILD__';
+var REPO = 'abdooleprince27-dotcom/browser';
+var FOLDER = 'FLASHBrowser';
+var CH = 1572864; // 1.5MB, multiple of 3 (base64 safe)
+var CAPW = window.Capacitor || null;
+var IN_CAP = !!CAPW;
+var _pc = {};
+function plug(n) {
+  try {
+    if (!CAPW) return null;
+    if (CAPW.Plugins && CAPW.Plugins[n]) return CAPW.Plugins[n];
+    if (CAPW.isNativePlatform && CAPW.isNativePlatform() && CAPW.registerPlugin) { if (!_pc[n]) _pc[n] = CAPW.registerPlugin(n); return _pc[n]; }
+  } catch (e) { }
+  return null;
+}
+var HAS_HTTP = function () { return !!plug('CapacitorHttp'); };
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+var UA = (navigator.userAgent || '').replace('; wv)', ')');
+
+/* ---- settings & data ---- */
+var DEF = {
+  lang: 'ar', theme: 'auto', engine: 'ddg', mode: 'fast', onboarded: false,
+  suggest: true, saveHistory: true, topSites: true, showRecent: true, voice: true,
+  adblock: true, trackers: true, weakAuto: 'suggest', wifiOnly: false, noAutoVideo: true,
+  retries: 2, maxDl: 2, cacheOn: true, cacheMin: 10, restoreTabs: true, fontScale: 100,
+  preconnect: true, scripts: true, popupBlock: true,
+  permCam: false, permMic: false, permGeo: false,
+  notif: { download: true, fail: true, conn: true, storage: true, update: true, security: true },
+  listUrl: 'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts',
+  aiEndpoint: '', aiKey: '', aiModel: '', trLang: 'ar',
+  blockExceptions: [], saverExceptions: [], customEngines: []
+};
+var S = Object.assign({}, DEF, LS.get('flash.settings', {}));
+S.notif = Object.assign({}, DEF.notif, S.notif || {});
+function saveS() { LS.set('flash.settings', S); }
+var D = {
+  bookmarks: LS.get('flash.bm', []), groups: LS.get('flash.groups', []),
+  history: LS.get('flash.hist', []), searches: LS.get('flash.q', []),
+  visits: LS.get('flash.visits', {}), downloads: LS.get('flash.dl', []),
+  stats: LS.get('flash.stats', { blocked: 0, pageBytes: 0, dlBytes: 0 }),
+  notifs: LS.get('flash.notifs', [])
+};
+function saveD(k) {
+  var map = { bookmarks: 'bm', groups: 'groups', history: 'hist', searches: 'q', visits: 'visits', downloads: 'dl', stats: 'stats', notifs: 'notifs' };
+  var ok = LS.set('flash.' + map[k], D[k]);
+  if (!ok) toast(T('تعذّر الحفظ: مساحة التخزين ممتلئة', 'Save failed: storage full'), 'err');
+}
+
+/* ---- i18n ---- */
+function T(ar, en) { return S.lang === 'ar' ? ar : en; }
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+}
+function applyTheme() {
+  var t = S.theme === 'auto' ? (matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : S.theme;
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.style.setProperty('--fs', S.fontScale + '%');
+}
+
+/* ---- formatting ---- */
+function fmtB(n) {
+  if (n == null || isNaN(n)) return '—';
+  var u = ['B', 'KB', 'MB', 'GB'], i = 0;
+  while (n >= 1024 && i < 3) { n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
+}
+function fmtT(s) {
+  if (!isFinite(s) || s < 0) return '—';
+  s = Math.round(s);
+  if (s < 60) return s + T('ث', 's');
+  if (s < 3600) return Math.floor(s / 60) + T('د ', 'm ') + (s % 60) + T('ث', 's');
+  return Math.floor(s / 3600) + T('س ', 'h ') + Math.floor((s % 3600) / 60) + T('د', 'm');
+}
+function fmtD(t) { try { return new Date(t).toLocaleString(S.lang === 'ar' ? 'ar' : 'en', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return new Date(t).toISOString(); } }
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function b64len(b64) { var p = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0; return Math.floor(b64.length * 3 / 4) - p; }
+function blobToB64(b) {
+  return new Promise(function (res, rej) {
+    var r = new FileReader();
+    r.onload = function () { var s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = function () { rej(r.error || new Error('read')); };
+    r.readAsDataURL(b);
+  });
+}
+function b64ToBlob(b64, mime) {
+  var bin = atob(b64), n = bin.length, a = new Uint8Array(n);
+  for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: mime || 'application/octet-stream' });
+}
+function colorOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return 'hsl(' + h + ',60%,45%)'; }
+function iconHtml(title, url, icon) {
+  var h = hostOf(url) || title || '?';
+  var ch = icon || (h.charAt(0) || '?').toUpperCase();
+  return '<div class="ico" style="background:' + colorOf(h) + '">' + esc(ch) + '</div>';
+}
+
+/* ---- toast & notifications ---- */
+function toast(msg, kind, ms) {
+  var box = $('#toasts'); if (!box) return;
+  var d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg; box.appendChild(d);
+  setTimeout(function () { d.remove(); }, ms || (kind === 'err' ? 6000 : 3200));
+}
+function notify(type, msg, kind) {
+  D.notifs.unshift({ t: Date.now(), type: type, msg: msg });
+  D.notifs = D.notifs.slice(0, 60); saveD('notifs');
+  if (S.notif[type] !== false) toast(msg, kind);
+}
+
+/* ---- IndexedDB ---- */
+var _db;
+function dbo() {
+  if (_db) return _db;
+  _db = new Promise(function (res, rej) {
+    if (!window.indexedDB) return rej(new Error('no idb'));
+    var r = indexedDB.open('flash', 1);
+    r.onupgradeneeded = function () { ['pages', 'cache', 'lists'].forEach(function (n) { r.result.createObjectStore(n, { keyPath: 'id' }); }); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+  return _db;
+}
+function idb(store, op, val) {
+  return dbo().then(function (d) {
+    return new Promise(function (res, rej) {
+      var tx = d.transaction(store, op === 'get' || op === 'all' ? 'readonly' : 'readwrite');
+      var os = tx.objectStore(store);
+      var rq = op === 'get' ? os.get(val) : op === 'all' ? os.getAll() : op === 'put' ? os.put(val) : op === 'del' ? os.delete(val) : os.clear();
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { rej(rq.error); };
+    });
+  });
+}
+
+/* ---- HTTP (native via CapacitorHttp → no CORS; fetch on the web) ---- */
+function http(url, o) {
+  o = o || {};
+  var hp = plug('CapacitorHttp'), headers = Object.assign({}, o.headers || {});
+  if (hp) {
+    return hp.request({ url: url, method: o.method || 'GET', headers: headers, data: o.json !== undefined ? o.json : o.data, responseType: o.responseType || 'text', connectTimeout: o.timeout || 15000, readTimeout: o.timeout || 25000 }).then(function (r) {
+      var h = {}; for (var k in (r.headers || {})) h[k.toLowerCase()] = r.headers[k];
+      var d = r.data; if (d && typeof d === 'object' && (o.responseType || 'text') === 'text') d = JSON.stringify(d);
+      return { status: r.status, headers: h, url: r.url || url, data: d };
+    });
+  }
+  var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, o.timeout || 25000);
+  delete headers['User-Agent'];
+  return fetch(url, { method: o.method || 'GET', headers: headers, body: o.json !== undefined ? JSON.stringify(o.json) : o.data, signal: ctl.signal, redirect: 'follow' }).then(function (r) {
+    var h = {}; r.headers.forEach(function (v, k) { h[k] = v; });
+    var p = o.responseType === 'blob' ? r.blob().then(blobToB64) : r.text();
+    return p.then(function (data) { return { status: r.status, headers: h, url: r.url || url, data: data }; });
+  }).finally(function () { clearTimeout(tm); });
+}
+function errKind(e) {
+  var m = String((e && (e.message || e.errorMessage)) || e || '').toLowerCase();
+  if (/ssl|certificate|handshake|trust/.test(m)) return 'ssl';
+  if (/unknownhost|unable to resolve|dns|enotfound/.test(m)) return 'dns';
+  if (/timeout|timed out|abort/.test(m)) return 'timeout';
+  if (/failed to fetch|networkerror|load failed/.test(m)) return 'net';
+  return 'other';
+}
+
+/* ---- network monitor (real measurements only) ---- */
+var NET = { online: navigator.onLine, type: '', rtt: null, probes: [], weak: false, stability: '', avg: null };
+var _wasWeak = false, _wasOnline = navigator.onLine, _weakHint = false;
+function evalNet() {
+  var c = navigator.connection || {};
+  NET.type = c.effectiveType || '';
+  NET.rtt = c.rtt != null ? c.rtt : null;
+  var ok = NET.probes.filter(function (x) { return x >= 0; });
+  var fails = NET.probes.length - ok.length;
+  NET.avg = ok.length ? Math.round(ok.reduce(function (a, b) { return a + b; }, 0) / ok.length) : null;
+  var spread = ok.length > 1 ? Math.max.apply(null, ok) - Math.min.apply(null, ok) : 0;
+  NET.stability = !NET.probes.length ? '' : fails >= 2 ? T('غير مستقر', 'Unstable') : spread > 1000 || fails === 1 ? T('متذبذب', 'Fluctuating') : T('مستقر', 'Stable');
+  NET.weak = NET.online && (['slow-2g', '2g', '3g'].indexOf(NET.type) >= 0 || (NET.avg != null && NET.avg > 1500) || (NET.probes.length >= 2 && fails >= 2));
+  if (NET.online !== _wasOnline) {
+    _wasOnline = NET.online;
+    notify('conn', NET.online ? T('تمت استعادة الاتصال بالإنترنت', 'Connection restored') : T('انقطع الاتصال بالإنترنت', 'You are offline'), NET.online ? 'ok' : 'err');
+  }
+  if (NET.weak && !_wasWeak) {
+    _weakHint = true;
+    if (S.weakAuto === 'auto') notify('conn', T('اتصال ضعيف: فُعّل توفير البيانات تلقائيًا', 'Weak network: Data Saver enabled automatically'));
+    else if (S.weakAuto === 'suggest') notify('conn', T('اتصال ضعيف — يُقترح وضع توفير البيانات', 'Weak network — Data Saver suggested'));
+  }
+  if (!NET.weak) _weakHint = false;
+  _wasWeak = NET.weak;
+  if (window.refreshNetUI) window.refreshNetUI();
+}
+function probeNet() {
+  if (document.hidden) return;
+  var t = performance.now();
+  var p = fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store' });
+  var to = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('t')); }, 6000); });
+  Promise.race([p, to]).then(function () { NET.probes.push(Math.round(performance.now() - t)); }, function () { NET.probes.push(-1); }).then(function () {
+    NET.probes = NET.probes.slice(-6); evalNet();
+  });
+}
+function netLabel() {
+  if (!NET.online) return T('غير متصل', 'Offline');
+  var p = [];
+  if (NET.type) p.push(NET.type.toUpperCase());
+  if (NET.avg != null) p.push(NET.avg + 'ms');
+  if (NET.stability) p.push(NET.stability);
+  return p.length ? p.join(' · ') : T('متصل', 'Online');
+}
+
+/* ========= engines, input resolver, blocklists, cache, page processing, tabs ========= */
+function ENGINES() {
+  var wl = S.lang === 'ar' ? 'ar' : 'en';
+  var base = [
+    { id: 'google', n: 'Google', u: 'https://www.google.com/search?q=%s' },
+    { id: 'bing', n: 'Bing', u: 'https://www.bing.com/search?q=%s' },
+    { id: 'yahoo', n: 'Yahoo', u: 'https://search.yahoo.com/search?p=%s' },
+    { id: 'ddg', n: 'DuckDuckGo', u: 'https://html.duckduckgo.com/html/?q=%s' },
+    { id: 'brave', n: 'Brave Search', u: 'https://search.brave.com/search?q=%s' },
+    { id: 'yandex', n: 'Yandex', u: 'https://yandex.com/search/?text=%s' },
+    { id: 'ecosia', n: 'Ecosia', u: 'https://www.ecosia.org/search?q=%s' },
+    { id: 'startpage', n: 'Startpage', u: 'https://www.startpage.com/sp/search?query=%s' },
+    { id: 'wiki', n: 'Wikipedia', u: 'https://' + wl + '.wikipedia.org/w/index.php?search=%s' },
+    { id: 'yt', n: 'YouTube', u: 'https://m.youtube.com/results?search_query=%s' },
+    { id: 'gimg', n: 'Google Images', u: 'https://www.google.com/search?tbm=isch&q=%s' },
+    { id: 'gnews', n: 'Google News', u: 'https://www.google.com/search?tbm=nws&q=%s' },
+    { id: 'gmaps', n: 'Google Maps', u: 'https://www.google.com/maps/search/%s' }
+  ];
+  return base.concat((S.customEngines || []).map(function (c) { return { id: c.id, n: c.n, u: c.u, custom: true }; }));
+}
+function engineById(id) { var l = ENGINES(); return l.filter(function (e) { return e.id === id; })[0] || l[3]; }
+var SESS_ENGINE = null;
+function curEngine() { return engineById(SESS_ENGINE || S.engine); }
+function isUrlLike(s) {
+  s = s.trim();
+  if (!s || /\s/.test(s)) return false;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return true;
+  if (/^(localhost|(\d{1,3}\.){3}\d{1,3})(:\d+)?([\/?#].*)?$/i.test(s)) return true;
+  return /^([\p{L}\p{N}-]+\.)+[\p{L}]{2,}(:\d+)?([\/?#].*)?$/u.test(s);
+}
+function resolveInput(txt, eng) {
+  txt = (txt || '').trim();
+  if (!txt) return null;
+  if (isUrlLike(txt)) {
+    var full = txt;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(txt)) full = (/^(localhost|(\d{1,3}\.){3}\d{1,3})/i.test(txt) ? 'http://' : 'https://') + txt;
+    try { full = new URL(full).href; } catch (e) { }
+    return { url: full, search: false };
+  }
+  if (/^(about|javascript|data|file|blob):/i.test(txt)) return null;
+  var e = eng || curEngine();
+  return { url: e.u.replace('%s', encodeURIComponent(txt)), search: true, q: txt, eng: e };
+}
+var DL_RE = /\.(pdf|zip|rar|7z|tar|gz|mp3|m4a|wav|ogg|mp4|mkv|avi|mov|webm|jpg|jpeg|png|gif|webp|apk|docx?|xlsx?|pptx?|csv|iso|exe|dmg|epub)(\?[^#]*)?(#.*)?$/i;
+function isDlUrl(u) { try { return DL_RE.test(new URL(u).pathname + '') || DL_RE.test(u.split('#')[0]); } catch (e) { return false; } }
+function fileType(name) {
+  var m = /\.([a-z0-9]+)$/i.exec(name || ''); var x = m ? m[1].toLowerCase() : '';
+  if (/^(pdf|docx?|xlsx?|pptx?|csv|epub|txt)$/.test(x)) return 'doc';
+  if (/^(mp3|m4a|wav|ogg|mp4|mkv|avi|mov|webm)$/.test(x)) return 'media';
+  if (/^(jpg|jpeg|png|gif|webp)$/.test(x)) return 'img';
+  if (/^(zip|rar|7z|tar|gz)$/.test(x)) return 'zip';
+  if (x === 'apk') return 'apk';
+  return 'other';
+}
+function mimeOf(name) {
+  var x = ((/\.([a-z0-9]+)$/i.exec(name || '') || [])[1] || '').toLowerCase();
+  var m = { pdf: 'application/pdf', zip: 'application/zip', rar: 'application/vnd.rar', mp3: 'audio/mpeg', mp4: 'video/mp4', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', apk: 'application/vnd.android.package-archive', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', txt: 'text/plain', html: 'text/html', json: 'application/json' };
+  return m[x] || 'application/octet-stream';
+}
+function openExternal(url) {
+  var b = plug('Browser');
+  if (b && /^https?:/i.test(url)) { b.open({ url: url }).catch(function (e) { toast(T('تعذّر فتح المتصفح الخارجي: ', 'Cannot open external browser: ') + (e && e.message || e), 'err'); }); return; }
+  try { var w = window.open(url, '_blank', 'noopener'); if (!w && /^[a-z]+:/i.test(url) && !/^https?:/i.test(url)) location.href = url; } catch (e) { toast(T('تعذّر فتح الرابط', 'Cannot open link'), 'err'); }
+}
+
+/* ---- data helpers ---- */
+function addSearch(q) {
+  if (!S.saveHistory || curTab().private) return;
+  D.searches = D.searches.filter(function (x) { return x.q !== q; });
+  D.searches.unshift({ q: q, t: Date.now() }); D.searches = D.searches.slice(0, 40); saveD('searches');
+}
+function addHistory(t) {
+  if (t.private || !S.saveHistory) return;
+  var u = t.url; if (!/^https?:/i.test(u)) return;
+  D.history = D.history.filter(function (x) { return x.url !== u; });
+  D.history.unshift({ url: u, title: t.title || hostOf(u), t: Date.now() });
+  D.history = D.history.slice(0, 500); saveD('history');
+  if (S.topSites) {
+    var h = hostOf(u); var v = D.visits[h] || { n: 0 }; v.n++; v.last = Date.now(); v.url = new URL(u).origin + '/'; v.title = h; D.visits[h] = v; saveD('visits');
+  }
+}
+function isBm(u) { return D.bookmarks.some(function (b) { return b.url === u; }); }
+
+/* ---- blocklists ---- */
+var ADS = new Set('doubleclick.net googlesyndication.com googleadservices.com adservice.google.com 2mdn.net adnxs.com amazon-adsystem.com taboola.com outbrain.com criteo.com criteo.net rubiconproject.com pubmatic.com openx.net adsrvr.org advertising.com moatads.com adform.net smartadserver.com casalemedia.com yieldmo.com teads.tv revcontent.com mgid.com popads.net propellerads.com adcolony.com ads.yahoo.com ads.twitter.com static.ads-twitter.com adsafeprotected.com'.split(' '));
+var TRK = new Set('google-analytics.com googletagmanager.com googletagservices.com connect.facebook.net scorecardresearch.com quantserve.com hotjar.com mixpanel.com cdn.segment.com segment.io amplitude.com fullstory.com mouseflow.com clarity.ms bat.bing.com analytics.tiktok.com chartbeat.com crazyegg.com hs-analytics.net'.split(' '));
+var BL_EXT = new Set();
+function isBlockedHost(h) {
+  var p = h.split('.');
+  for (var i = 0; i < p.length - 1; i++) {
+    var x = p.slice(i).join('.');
+    if (S.adblock && (ADS.has(x) || BL_EXT.has(x))) return true;
+    if (S.trackers && TRK.has(x)) return true;
+  }
+  return false;
+}
+function loadExtList() {
+  return idb('lists', 'get', 'ext').then(function (r) { if (r && r.domains) { BL_EXT = new Set(r.domains); } return r; }).catch(function () { return null; });
+}
+async function updateExtList() {
+  toast(T('جارٍ تنزيل قائمة الحجب...', 'Downloading blocklist...'));
+  var r = await http(S.listUrl, { timeout: 60000 });
+  if (r.status >= 400 || typeof r.data !== 'string') throw new Error('HTTP ' + r.status);
+  var set = new Set();
+  r.data.split(/\r?\n/).forEach(function (l) {
+    l = l.replace(/#.*/, '').trim(); if (!l) return;
+    var m = /^(?:0\.0\.0\.0|127\.0\.0\.1)\s+([a-z0-9._-]+)/i.exec(l);
+    if (m && m[1] !== 'localhost' && m[1].indexOf('.') > 0) set.add(m[1].toLowerCase());
+  });
+  if (!set.size) throw new Error(T('لم يتم العثور على نطاقات صالحة في القائمة', 'No valid domains found in list'));
+  await idb('lists', 'put', { id: 'ext', domains: Array.from(set), t: Date.now(), url: S.listUrl });
+  BL_EXT = set; return set.size;
+}
+
+/* ---- page cache (speed engine) ---- */
+function cacheGet(u) { return idb('cache', 'get', u).catch(function () { return null; }); }
+function cachePut(u, o) { return idb('cache', 'put', Object.assign({ id: u, t: Date.now() }, o)).catch(function () { }); }
+async function cachePrune() {
+  try {
+    var all = await idb('cache', 'all'); all.sort(function (a, b) { return b.t - a.t; });
+    for (var i = 0; i < all.length; i++) if (i >= 60 || Date.now() - all[i].t > 7 * 864e5) await idb('cache', 'del', all[i].id);
+  } catch (e) { }
+}
+async function cacheSize() { try { var a = await idb('cache', 'all'); return { n: a.length, b: a.reduce(function (s, x) { return s + (x.html ? x.html.length : 0); }, 0) }; } catch (e) { return { n: 0, b: 0 }; } }
+
+/* ---- HTML processing ---- */
+var PH = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+var BRIDGE = "(function(){var P=parent;function s(m){m.flash=1;P.postMessage(m,'*')}" +
+  "function ld(i){i.src=i.getAttribute('data-fl-src');i.removeAttribute('data-fl-src')}" +
+  "document.addEventListener('click',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&i.hasAttribute('data-fl-src')){e.preventDefault();e.stopImmediatePropagation();ld(i)}},true);" +
+  "document.addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';if(/^javascript:/i.test(h))return;e.preventDefault();" +
+  "if(h.charAt(0)==='#'){var id=h.length>1?decodeURIComponent(h.slice(1)):'';var el=id&&(document.getElementById(id)||document.getElementsByName(id)[0]);if(el&&el.scrollIntoView)el.scrollIntoView();else scrollTo(0,0);return}" +
+  "s({type:'nav',url:a.href,nt:a.target==='_blank'})},true);" +
+  "document.addEventListener('submit',function(e){var f=e.target;if(e.defaultPrevented)return;e.preventDefault();var p=new URLSearchParams();new FormData(f).forEach(function(v,k){if(typeof v==='string')p.append(k,v)});s({type:'form',url:f.action||document.baseURI,method:(f.method||'get').toLowerCase(),body:p.toString()})},true);" +
+  "window.addEventListener('message',function(e){var d=e.data;if(d&&d.flash&&d.type==='loadImages')document.querySelectorAll('img[data-fl-src]').forEach(ld)});" +
+  "window.addEventListener('load',function(){s({type:'loaded'})})})();";
+function effMode(t) {
+  var m = (t && t.modeOv) || S.mode;
+  if (NET.weak && S.weakAuto === 'auto') return 'saver';
+  return m;
+}
+function absU(v, base) { try { return new URL(v, base).href; } catch (e) { return ''; } }
+function processHtml(html, base, t) {
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var host = hostOf(base), eff = effMode(t);
+  var protect = (S.adblock || S.trackers) && S.blockExceptions.indexOf(host) < 0;
+  var saver = eff === 'saver' && S.saverExceptions.indexOf(host) < 0, extreme = eff === 'extreme';
+  var blocked = 0, origins = {};
+  $$('meta[http-equiv]', doc).forEach(function (m) { var v = (m.getAttribute('http-equiv') || '').toLowerCase(); if (v === 'content-security-policy' || v === 'refresh' || v === 'x-frame-options') m.remove(); });
+  $$('base', doc).forEach(function (b) { b.remove(); });
+  var sel = 'script[src],iframe[src],img[src],link[href],embed[src],source[src],object[data],video[poster]';
+  $$(sel, doc).forEach(function (el) {
+    var v = el.getAttribute('src') || el.getAttribute('data') || el.getAttribute('href') || el.getAttribute('poster');
+    var a = absU(v, base); if (!a) return;
+    var h; try { h = new URL(a).hostname.replace(/^www\./, ''); } catch (e) { return; }
+    if (protect && isBlockedHost(h)) { el.remove(); blocked++; return; }
+    if (h !== host) origins[new URL(a).origin] = (origins[new URL(a).origin] || 0) + 1;
+  });
+  if (t && t.noScripts || !S.scripts) $$('script', doc).forEach(function (s) { s.remove(); });
+  var imgs = $$('img', doc);
+  imgs.forEach(function (im, i) {
+    var src = im.getAttribute('src');
+    if (saver && src && !/^data:/i.test(src)) {
+      im.setAttribute('data-fl-src', absU(src, base) || src); im.setAttribute('src', PH); im.removeAttribute('srcset'); im.removeAttribute('sizes');
+      var pic = im.parentElement; if (pic && pic.tagName === 'PICTURE') $$('source', pic).forEach(function (s) { s.remove(); });
+    } else if (i > 1) im.setAttribute('loading', 'lazy');
+    im.setAttribute('decoding', 'async');
+  });
+  var vids = $$('video', doc);
+  vids.forEach(function (v) { if (S.noAutoVideo || saver || NET.weak) { v.removeAttribute('autoplay'); v.autoplay = false; } if (saver || extreme || NET.weak) v.setAttribute('preload', 'none'); });
+  if (extreme || saver) $$('iframe', doc).forEach(function (f) { f.setAttribute('loading', 'lazy'); });
+  if (extreme) $$('script[src]:not([async]):not([type=module])', doc).forEach(function (s) { s.setAttribute('defer', ''); });
+  var head = doc.head || doc.documentElement.insertBefore(doc.createElement('head'), doc.body);
+  var pre = '<meta charset="utf-8"><base href="' + esc(base) + '">';
+  if (!$('meta[name=viewport]', doc)) pre += '<meta name="viewport" content="width=device-width,initial-scale=1">';
+  if (S.preconnect) Object.keys(origins).sort(function (a, b) { return origins[b] - origins[a]; }).slice(0, 4).forEach(function (o) { pre += '<link rel="preconnect" href="' + esc(o) + '" crossorigin>'; });
+  var css = '';
+  if (protect) css += '.adsbygoogle,ins.adsbygoogle,[id^="google_ads_"],[id^="div-gpt-ad"]{display:none!important}';
+  if (saver) css += 'img[data-fl-src]{background:#8883;min-width:44px;min-height:44px;outline:1px dashed #8886}';
+  if (extreme) css += '*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+  pre += (css ? '<style>' + css + '</style>' : '') + '<script>' + BRIDGE + '<\/script>';
+  head.insertAdjacentHTML('afterbegin', pre);
+  var txt = ''; try { txt = (doc.body.innerText || doc.body.textContent || ''); } catch (e) { }
+  var lang = (doc.documentElement.getAttribute('lang') || '').slice(0, 2).toLowerCase();
+  return { html: '<!DOCTYPE html>' + doc.documentElement.outerHTML, title: (doc.title || '').trim(), blocked: blocked, lang: lang, textLen: txt.trim().length, snip: txt.replace(/\s+/g, ' ').trim().slice(0, 100), saver: saver, extreme: extreme };
+}
+
+/* ---- tabs ---- */
+var tabs = [], activeId = null, closedTabs = [];
+function curTab() { return tabs.filter(function (t) { return t.id === activeId; })[0] || tabs[0]; }
+function mkTab(priv) { return { id: uid(), private: !!priv, url: '', title: '', stack: [], idx: -1, html: null, raw: null, mode: 'render', loading: false, err: null, prog: 0, at: Date.now(), blockedN: 0, token: 0 }; }
+function newTab(url, opt) {
+  opt = opt || {};
+  var t = mkTab(opt.private); tabs.push(t); activeId = t.id;
+  persistTabs();
+  if (url) { nav(t, url); go('browser'); } else go('home');
+  return t;
+}
+function closeTab(id) {
+  var i = tabs.findIndex(function (t) { return t.id === id; }); if (i < 0) return;
+  var t = tabs[i];
+  if (!t.private && t.url) { closedTabs.unshift({ url: t.url, title: t.title }); closedTabs = closedTabs.slice(0, 15); }
+  tabs.splice(i, 1);
+  if (!tabs.length) { var n = mkTab(false); tabs.push(n); activeId = n.id; go('home'); }
+  else if (activeId === id) { activeId = tabs[Math.max(0, i - 1)].id; showTab(curTab()); }
+  persistTabs(); render();
+}
+function restoreClosed() {
+  var c = closedTabs.shift();
+  if (!c) { toast(T('لا توجد تبويبات مغلقة حديثًا', 'No recently closed tabs'), ''); return; }
+  newTab(c.url);
+}
+function closeAllTabs(priv) {
+  tabs = tabs.filter(function (t) { return priv === undefined ? false : t.private !== priv; });
+  if (!tabs.length) { var n = mkTab(false); tabs.push(n); }
+  activeId = tabs[0].id; persistTabs(); go('home');
+}
+var _pt;
+function persistTabs() {
+  clearTimeout(_pt);
+  _pt = setTimeout(function () {
+    LS.set('flash.tabs', { active: activeId, tabs: tabs.filter(function (t) { return !t.private; }).map(function (t) { return { id: t.id, url: t.url, title: t.title }; }) });
+  }, 300);
+}
+function restoreTabs() {
+  var s = LS.get('flash.tabs', null);
+  if (S.restoreTabs && s && s.tabs && s.tabs.length) {
+    s.tabs.forEach(function (x) { var t = mkTab(false); t.id = x.id; t.url = x.url || ''; t.title = x.title || ''; if (t.url) { t.stack = [{ u: t.url, title: t.title }]; t.idx = 0; t.suspended = true; } tabs.push(t); });
+    activeId = tabs.some(function (t) { return t.id === s.active; }) ? s.active : tabs[0].id;
+  }
+  if (!tabs.length) { var n = mkTab(false); tabs.push(n); activeId = n.id; }
+}
+function suspendIdle() {
+  var now = Date.now();
+  tabs.forEach(function (t) { if (t.id !== activeId && t.html && now - t.at > 300000) { t.html = null; t.raw = null; t.suspended = true; } });
+}
+function showTab(t) {
+  activeId = t.id; t.at = Date.now(); persistTabs();
+  if (!t.url) { go('home'); return; }
+  go('browser');
+  if (t.html || t.mode === 'direct') mountFrame(t);
+  else loadTab(t, { hist: true });
+}
+function nav(t, url, opt) {
+  opt = opt || {};
+  t.stack = t.stack.slice(0, t.idx + 1);
+  t.stack.push({ u: url, m: opt.method || 'GET', b: opt.body || '', title: '' }); t.idx = t.stack.length - 1;
+  t.at = Date.now(); t.modeOv = t.modeOv;
+  persistTabs();
+  loadTab(t, opt);
+}
+function tabBack(t) { if (t.idx > 0) { t.idx--; loadTab(t, { hist: true }); return true; } return false; }
+function tabFwd(t) { if (t.idx < t.stack.length - 1) { t.idx++; loadTab(t, { hist: true }); return true; } return false; }
+function stopTab(t) { t.token++; t.loading = false; t.prog = 0; t.status = T('تم إيقاف التحميل', 'Loading stopped'); chrome(); }
+
+async function fetchPage(t, e, tok, o) {
+  var url = e.u, post = e.m === 'POST';
+  var ce = (!t.private && S.cacheOn && !post) ? await cacheGet(url) : null;
+  if (tok !== t.token) return null;
+  var now = Date.now();
+  if (ce && !o.force && (o.hist || ce.exp > now)) return { html: ce.html, final: ce.final, cached: true };
+  var hdr = { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language': S.lang === 'ar' ? 'ar,en;q=0.7' : 'en,ar;q=0.5' };
+  if (HAS_HTTP()) hdr['User-Agent'] = UA;
+  if (post) hdr['Content-Type'] = 'application/x-www-form-urlencoded';
+  if (ce && !o.force) { if (ce.etag) hdr['If-None-Match'] = ce.etag; if (ce.lm) hdr['If-Modified-Since'] = ce.lm; }
+  var tries = Math.max(0, S.retries) + 1, last;
+  for (var i = 0; i < tries; i++) {
+    if (tok !== t.token) return null;
+    if (i > 0) { t.status = T('إعادة المحاولة ', 'Retrying ') + i + '/' + (tries - 1) + '...'; chrome(); await sleep(1200 * i); if (tok !== t.token) return null; }
+    try {
+      var r = await http(url, { headers: hdr, method: post ? 'POST' : 'GET', data: post ? e.b : undefined, timeout: NET.weak ? 40000 : 25000 });
+      if (tok !== t.token) return null;
+      if (r.status === 304 && ce) { ce.exp = Date.now() + S.cacheMin * 60000; cachePut(url, ce); return { html: ce.html, final: ce.final, cached: true }; }
+      var ct = r.headers['content-type'] || '';
+      if (ct && !/html|xml|text\/plain/i.test(ct)) return { download: true, final: r.url, ct: ct };
+      if (typeof r.data !== 'string') r.data = String(r.data == null ? '' : r.data);
+      if (r.status >= 500 || (r.status >= 400 && r.data.length < 200)) { var er = new Error('HTTP ' + r.status); er.http = r.status; if (r.status >= 500 && i < tries - 1) { last = er; continue; } throw er; }
+      t.status = '';
+      var cc = r.headers['cache-control'] || '';
+      if (!t.private && S.cacheOn && !post && !/no-store/i.test(cc)) {
+        var ma = /max-age=(\d+)/i.exec(cc); var ttl = /no-cache/i.test(cc) ? 0 : (ma ? Math.min(+ma[1], 86400) : S.cacheMin * 60);
+        cachePut(url, { html: r.data, final: r.url || url, exp: Date.now() + ttl * 1000, etag: r.headers['etag'] || '', lm: r.headers['last-modified'] || '' });
+      }
+      return { html: r.data, final: r.url || url, cached: false, bytes: r.data.length };
+    } catch (err) {
+      last = err;
+      if (err && err.http && err.http < 500) throw err;
+      if (errKind(err) === 'ssl') throw err;
+    }
+  }
+  throw last || new Error('failed');
+}
+
+async function loadTab(t, o) {
+  o = o || {};
+  var e = t.stack[t.idx]; if (!e) return;
+  var url = e.u;
+  t.token++; var tok = t.token;
+  t.url = url; t.err = null; t.loading = true; t.prog = 8; t.status = ''; t.cached = false; t.stale = false; t.blockedN = 0; t.suspended = false;
+  chrome();
+  if (t.mode === 'direct') return mountFrame(t);
+  if (!/^https?:/i.test(url)) { t.loading = false; openExternal(url); t.stack.splice(t.idx, 1); t.idx--; t.url = t.idx >= 0 ? t.stack[t.idx].u : ''; chrome(); render(); return; }
+  var res;
+  try { res = await fetchPage(t, e, tok, o); }
+  catch (err) {
+    if (tok !== t.token) return;
+    if (!HAS_HTTP() && errKind(err) === 'net') { t.mode = 'direct'; t.note = T('المتصفح الحالي لا يسمح بجلب الصفحات مباشرة، لذا فُتحت بالوضع المباشر (قد يمنعها بعض المواقع).', 'This environment cannot fetch pages directly, so the page opened in direct mode (some sites block it).'); return mountFrame(t); }
+    return pageError(t, err, e, tok);
+  }
+  if (!res || tok !== t.token) return;
+  if (res.download) {
+    t.loading = false; t.stack.splice(t.idx, 1); t.idx--; t.url = t.idx >= 0 ? t.stack[t.idx].u : ''; chrome();
+    confirmDownload(res.final || url); if (!t.url) go('home'); return;
+  }
+  t.prog = 55; chrome();
+  var pr = processHtml(res.html, res.final || url, t);
+  t.raw = res.html; t.html = pr.html; t.title = pr.title || hostOf(url); t.final = res.final || url; t.lang = pr.lang;
+  t.cached = !!res.cached; t.blockedN = pr.blocked; t.pr = pr;
+  if (res.final && res.final !== url) { e.u = res.final; t.url = res.final; }
+  e.title = t.title;
+  if (pr.blocked) { D.stats.blocked += pr.blocked; }
+  if (!res.cached && res.bytes) D.stats.pageBytes += res.bytes;
+  if (pr.blocked || res.bytes) saveD('stats');
+  t.prog = 75; addHistory(t); mountFrame(t); persistTabs();
+  if (pr.textLen < 80 && /enablejs|enable javascript|JavaScript is (disabled|required)/i.test(res.html)) t.note = T('هذه الصفحة تتطلب جافا سكربت كاملًا ولم تُعرض كاملة. جرّب «الوضع المباشر» أو «فتح خارجيًا» من القائمة.', 'This page needs full JavaScript and may not render. Try Direct mode or Open externally from the menu.');
+  else t.note = '';
+  chrome();
+}
+async function pageError(t, err, e, tok) {
+  var k = errKind(err), url = e.u;
+  var ce = !t.private ? await cacheGet(url) : null;
+  if (tok !== t.token) return;
+  if (ce && (k === 'net' || k === 'dns' || k === 'timeout')) {
+    var pr = processHtml(ce.html, ce.final || url, t);
+    t.raw = ce.html; t.html = pr.html; t.title = pr.title || hostOf(url); t.stale = true; t.cached = true; t.pr = pr; t.blockedN = pr.blocked;
+    mountFrame(t); chrome(); notify('conn', T('تعذّر الاتصال — عُرضت نسخة مخزنة مؤقتًا', 'Connection failed — showing cached copy'), ''); return;
+  }
+  t.loading = false; t.prog = 0; t.html = null;
+  var msg;
+  if (k === 'ssl') { msg = T('شهادة الأمان للموقع غير صالحة أو غير موثوقة. أُوقف التحميل حمايةً لك ولا يمكن تجاوز هذا التحذير.', 'The site security certificate is invalid or untrusted. Loading was stopped to protect you; this warning cannot be bypassed.'); notify('security', T('تحذير أمان: شهادة غير موثوقة لـ ', 'Security warning: untrusted certificate for ') + hostOf(url), 'err'); }
+  else if (k === 'dns') msg = T('تعذّر العثور على الموقع. تحقق من العنوان أو الاتصال بالإنترنت.', 'Site not found. Check the address or your connection.');
+  else if (k === 'timeout') msg = T('انتهت مهلة الاتصال بالموقع (الشبكة بطيئة أو الخادم لا يستجيب).', 'Connection timed out (slow network or unresponsive server).');
+  else if (err && err.http) msg = T('أعاد الخادم خطأ HTTP ', 'Server returned HTTP error ') + err.http;
+  else msg = !NET.online ? T('لا يوجد اتصال بالإنترنت.', 'No internet connection.') : T('فشل التحميل: ', 'Load failed: ') + String((err && err.message) || err || '');
+  t.err = { kind: k, msg: msg, url: url };
+  chrome(); render();
+}
+function loadDirect(t) { mountFrame(t); }
+function mountFrame(t) {
+  if (t.id !== activeId) { t.loading = false; return; }
+  var fr = $('#fr'); if (!fr) return;
+  var tok = t.token;
+  fr.onload = function () { if (tok === t.token) { t.loading = false; t.prog = 100; t.status = ''; chrome(); setTimeout(function () { if (t.token === tok && !t.loading) { t.prog = 0; chrome(); } }, 500); } };
+  var allow = []; if (S.permCam) allow.push('camera'); if (S.permMic) allow.push('microphone'); if (S.permGeo) allow.push('geolocation');
+  fr.setAttribute('allow', allow.join('; '));
+  if (t.mode === 'direct') {
+    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-downloads' + (S.popupBlock ? '' : ' allow-popups'));
+    fr.removeAttribute('srcdoc'); fr.src = t.url;
+  } else {
+    fr.setAttribute('sandbox', 'allow-scripts allow-forms');
+    fr.removeAttribute('src'); fr.srcdoc = t.html || '';
+  }
+  t.prog = Math.max(t.prog, 85); chrome();
+  clearTimeout(t._lt);
+  t._lt = setTimeout(function () { if (t.token === tok && t.loading) { t.loading = false; t.status = T('لم يكتمل التحميل — يمكنك إعادة التحميل', 'Loading did not finish — you can reload'); chrome(); } }, 45000);
+}
+window.addEventListener('message', function (ev) {
+  var fr = $('#fr'); if (!fr || ev.source !== fr.contentWindow) return;
+  var d = ev.data; if (!d || !d.flash) return;
+  var t = curTab();
+  if (d.type === 'loaded') { if (t.mode === 'render') { t.loading = false; t.prog = 100; t.status = ''; chrome(); setTimeout(function () { t.prog = 0; chrome(); }, 500); } return; }
+  if (d.type === 'nav') {
+    var u = String(d.url || ''); if (!u) return;
+    if (!/^https?:/i.test(u)) { openExternal(u); return; }
+    if (isDlUrl(u)) { confirmDownload(u); return; }
+    if (d.nt) { newTab(u, { private: t.private }); return; }
+    nav(t, u); return;
+  }
+  if (d.type === 'form') {
+    try {
+      var uu = new URL(d.url);
+      if (d.method === 'post') nav(t, uu.href, { method: 'POST', body: d.body });
+      else { uu.search = d.body; nav(t, uu.href); }
+    } catch (e) { toast(T('نموذج غير صالح', 'Invalid form'), 'err'); }
+  }
+});
+
+/* ========= Save system (WebView-safe), downloads, saved pages ========= */
+var FS = { bypass: false, cur: null };
+function safeName(n) { return String(n || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 120) || 'file'; }
+
+// Save a Blob to the device. Native: chunked base64 write into Documents/FLASHBrowser. Web: picker or classic link.
+async function saveBlob(name, blob) {
+  name = safeName(name);
+  var Fsy = plug('Filesystem');
+  if (IN_CAP && Fsy) {
+    try { if (Fsy.requestPermissions) await Fsy.requestPermissions(); } catch (e) { }
+    var dirs = ['DOCUMENTS', 'CACHE'], where = 'documents', lastErr;
+    for (var di = 0; di < dirs.length; di++) {
+      var dir = dirs[di], path = FOLDER + '/' + name;
+      try {
+        var off = 0, first = true;
+        do {
+          var part = blob.slice(off, off + CH);
+          var b64 = await blobToB64(part);
+          if (first) await Fsy.writeFile({ path: path, data: b64, directory: dir, recursive: true });
+          else await Fsy.appendFile({ path: path, data: b64, directory: dir });
+          first = false; off += CH;
+        } while (off < blob.size);
+        var u = await Fsy.getUri({ path: path, directory: dir });
+        return { uri: u.uri, where: dir === 'DOCUMENTS' ? 'documents' : 'cache', path: path, dir: dir };
+      } catch (e) { lastErr = e; where = 'cache'; }
+    }
+    throw lastErr || new Error('save failed');
+  }
+  if (window.showSaveFilePicker) {
+    var h = await window.showSaveFilePicker({ suggestedName: name });
+    var w = await h.createWritable(); await w.write(blob); await w.close();
+    return { where: 'picker' };
+  }
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none'; document.body.appendChild(a);
+  FS.bypass = true; try { a.click(); } finally { FS.bypass = false; }
+  setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 4000);
+  return { where: 'link' };
+}
+async function shareBlob(name, blob, uri) {
+  name = safeName(name);
+  var Sh = plug('Share');
+  if (IN_CAP && Sh) {
+    if (!uri) { var r = await saveBlobTo(name, blob, 'CACHE'); uri = r.uri; }
+    await Sh.share({ title: name, url: uri, dialogTitle: T('مشاركة الملف', 'Share file') });
+    return;
+  }
+  var f = new File([blob], name, { type: blob.type || mimeOf(name) });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; }
+  throw new Error(T('المشاركة غير مدعومة في هذا المتصفح', 'Sharing is not supported here'));
+}
+async function saveBlobTo(name, blob, dir) {
+  var Fsy = plug('Filesystem'), path = FOLDER + '/' + name, off = 0, first = true;
+  do {
+    var b64 = await blobToB64(blob.slice(off, off + CH));
+    if (first) await Fsy.writeFile({ path: path, data: b64, directory: dir, recursive: true }); else await Fsy.appendFile({ path: path, data: b64, directory: dir });
+    first = false; off += CH;
+  } while (off < blob.size);
+  var u = await Fsy.getUri({ path: path, directory: dir });
+  return { uri: u.uri, path: path };
+}
+FS.show = function (file) {
+  FS.cur = { name: file.name, blob: file.blob, uri: null };
+  var b = file.blob, m = b.type || mimeOf(file.name), pv = '';
+  if (/^image\//.test(m)) { FS.purl = URL.createObjectURL(b); pv = '<img class="pv-img" src="' + FS.purl + '">'; }
+  else if (/^video\//.test(m)) { FS.purl = URL.createObjectURL(b); pv = '<video class="pv-img" controls preload="metadata" src="' + FS.purl + '"></video>'; }
+  else if (/^audio\//.test(m)) { FS.purl = URL.createObjectURL(b); pv = '<audio controls style="width:100%" src="' + FS.purl + '"></audio>'; }
+  else if (/^text\/|json|xml|csv/.test(m)) pv = '<pre class="pre" id="fspre" style="max-height:140px;overflow:auto;background:var(--s2);padding:8px;border-radius:10px">…</pre>';
+  else pv = '<div class="empty"><span class="e">📄</span>' + esc(m) + '</div>';
+  var sh = openSheet('<div class="sh-h"><h2>' + T('ملف جاهز للحفظ', 'File ready to save') + '</h2><button class="ib" data-a="closeSheet">✕</button></div>' +
+    pv + '<label class="muted">' + T('اسم الملف', 'File name') + '</label><input class="fld" id="fsname" value="' + esc(file.name) + '">' +
+    '<div class="muted" style="margin-bottom:10px">' + T('الحجم: ', 'Size: ') + fmtB(b.size) + ' · ' + esc(m) + '</div>' +
+    '<div class="row"><button class="btn" style="flex:1" data-a="fsSave">💾 ' + T('حفظ', 'Save') + '</button><button class="btn alt" style="flex:1" data-a="fsShare">📤 ' + T('مشاركة', 'Share') + '</button></div><div id="fsmsg" class="muted" style="margin-top:10px"></div>');
+  if ($('#fspre', sh)) { b.slice(0, 600).text().then(function (x) { var p = $('#fspre'); if (p) p.textContent = x; }); }
+};
+FS.fromUrl = async function (href, name) {
+  try {
+    var r = await fetch(href); var b = await r.blob();
+    FS.show({ name: name || ('file-' + Date.now()), blob: b });
+  } catch (e) { toast(T('تعذّر قراءة الملف للحفظ: ', 'Cannot read file for saving: ') + (e && e.message || e), 'err'); }
+};
+document.addEventListener('click', function (e) {
+  if (FS.bypass) return;
+  var a = e.target && e.target.closest ? e.target.closest('a[download]') : null; if (!a) return;
+  var h = a.href || ''; if (!/^(blob:|data:)/i.test(h)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); FS.fromUrl(h, a.getAttribute('download'));
+}, true);
+(function () {
+  var orig = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!FS.bypass && /^(blob:|data:)/i.test(this.href || '') && this.hasAttribute('download')) { FS.fromUrl(this.href, this.getAttribute('download')); return; }
+    return orig.apply(this, arguments);
+  };
+})();
+async function fsDoSave() {
+  var c = FS.cur; if (!c) return;
+  var nm = ($('#fsname') || {}).value || c.name; var msg = $('#fsmsg');
+  try {
+    if (msg) msg.textContent = T('جارٍ الحفظ...', 'Saving...');
+    var r = await saveBlob(nm, c.blob); c.uri = r.uri || c.uri; c.name = nm;
+    var txt = r.where === 'documents' ? T('✅ تم الحفظ في Documents/' + FOLDER + '/' + safeName(nm), '✅ Saved to Documents/' + FOLDER + '/' + safeName(nm))
+      : r.where === 'cache' ? T('⚠️ تعذّر الحفظ في Documents فحُفظ في مجلد مؤقت. اضغط «مشاركة» لنقل الملف إلى مكان دائم.', '⚠️ Could not save to Documents; saved to temporary cache. Press Share to move it somewhere permanent.')
+        : T('✅ تم الحفظ', '✅ Saved');
+    if (msg) msg.textContent = txt; toast(txt, r.where === 'cache' ? '' : 'ok', 5000);
+    if (r.uri && r.where === 'documents') { try { await shareBlob(nm, c.blob, r.uri); } catch (e) { } }
+  } catch (e) {
+    if (e && e.name === 'AbortError') { if (msg) msg.textContent = T('أُلغي الحفظ', 'Save cancelled'); return; }
+    var m2 = T('❌ فشل الحفظ: ', '❌ Save failed: ') + (e && e.message || e); if (msg) msg.textContent = m2; toast(m2, 'err');
+    if (/space|enospc/i.test(String(e && e.message))) notify('storage', T('مساحة التخزين ممتلئة', 'Storage is full'), 'err');
+  }
+}
+async function fsDoShare() {
+  var c = FS.cur; if (!c) return;
+  var nm = ($('#fsname') || {}).value || c.name;
+  try { await shareBlob(nm, c.blob, c.uri); toast(T('تم فتح نافذة المشاركة', 'Share sheet opened'), 'ok'); }
+  catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(String(e.message)))) return; toast(T('❌ فشلت المشاركة: ', '❌ Share failed: ') + (e && e.message || e), 'err'); }
+}
+
+/* ---- Download manager ---- */
+var DL_CTL = {}, DL_BLOBS = {};
+function nameFromUrl(u) {
+  try { var p = decodeURIComponent(new URL(u).pathname.split('/').filter(Boolean).pop() || ''); return safeName(p || ('download-' + Date.now())); } catch (e) { return 'download-' + Date.now(); }
+}
+function uniqueName(n) {
+  var names = D.downloads.map(function (d) { return d.name; }); if (names.indexOf(n) < 0) return n;
+  var m = /^(.*?)(\.[^.]*)?$/.exec(n), i = 2; while (names.indexOf(m[1] + '(' + i + ')' + (m[2] || '')) >= 0) i++;
+  return m[1] + '(' + i + ')' + (m[2] || '');
+}
+async function confirmDownload(url) {
+  var name = nameFromUrl(url), ty = fileType(name);
+  var sh = openSheet('<div class="sh-h"><h2>' + T('تنزيل ملف', 'Download file') + '</h2><button class="ib" data-a="closeSheet">✕</button></div>' +
+    '<div class="li">' + iconHtml(name, url, { doc: '📄', media: '🎬', img: '🖼', zip: '🗜', apk: '📦', other: '📁' }[ty]) + '<div class="tx"><b>' + esc(name) + '</b><span class="lt">' + esc(hostOf(url)) + '</span></div></div>' +
+    '<div class="muted" id="dlinfo" style="margin:8px 0">' + T('النوع: ', 'Type: ') + ty + ' · ' + T('الحجم: جارٍ التحقق...', 'Size: checking...') + '</div>' +
+    (ty === 'apk' ? '<div class="banner w" style="border-radius:10px;margin-bottom:8px">' + T('ملفات APK قد تكون خطرة. نزّل فقط من مصادر تثق بها.', 'APK files can be dangerous. Only download from sources you trust.') + '</div>' : '') +
+    '<div class="muted" style="margin-bottom:10px">' + T('المسار: Documents/' + FOLDER, 'Folder: Documents/' + FOLDER) + '</div>' +
+    '<div class="row"><button class="btn" style="flex:1" data-a="dlStart" data-v="' + esc(url) + '">⬇ ' + T('بدء التنزيل', 'Start download') + '</button>' +
+    (ty === 'img' ? '<button class="btn alt" data-a="dlView" data-v="' + esc(url) + '">👁</button>' : '') +
+    '<button class="btn alt" data-a="closeSheet">' + T('إلغاء', 'Cancel') + '</button></div>');
+  try {
+    var r = await http(url, { method: 'HEAD', headers: HAS_HTTP() ? { 'User-Agent': UA } : {}, timeout: 8000 });
+    var len = +(r.headers['content-length'] || 0), el = $('#dlinfo', sh);
+    if (el) el.textContent = T('النوع: ', 'Type: ') + (r.headers['content-type'] || ty) + ' · ' + T('الحجم: ', 'Size: ') + (len ? fmtB(len) : T('غير معروف', 'unknown')) + ' · ' + (/bytes/i.test(r.headers['accept-ranges'] || '') ? T('يدعم الاستئناف', 'resumable') : T('الاستئناف غير مؤكد', 'resume unconfirmed'));
+  } catch (e) { var el2 = $('#dlinfo', sh); if (el2) el2.textContent = T('النوع: ', 'Type: ') + ty + ' · ' + T('الحجم: غير معروف', 'Size: unknown'); }
+}
+function startDownload(url, name) {
+  name = uniqueName(safeName(name || nameFromUrl(url)));
+  var d = { id: uid(), url: url, name: name, total: 0, offset: 0, status: 'queued', speed: 0, dir: 'DOCUMENTS', type: fileType(name), t: Date.now(), native: IN_CAP && HAS_HTTP() && !!plug('Filesystem') };
+  D.downloads.unshift(d); saveD('downloads'); closeSheet(); toast(T('أُضيف إلى التنزيلات: ', 'Added to downloads: ') + name, 'ok'); refreshDl(); pump();
+}
+function pump() {
+  var running = D.downloads.filter(function (d) { return d.status === 'downloading'; }).length;
+  var cell = navigator.connection && navigator.connection.type === 'cellular';
+  D.downloads.slice().reverse().forEach(function (d) {
+    if (d.status === 'queued' && running < S.maxDl) {
+      if (S.wifiOnly && cell) { d.wait = true; return; }
+      d.wait = false; running++; runDl(d);
+    }
+  });
+}
+async function runDl(d) {
+  d.status = 'downloading'; d.err = ''; var ctl = DL_CTL[d.id] = {}; refreshDl();
+  try { if (d.native) await dlNative(d, ctl); else await dlWeb(d, ctl); }
+  catch (e) {
+    if (!ctl.cancel) {
+      d.status = 'error'; d.err = String((e && e.message) || e);
+      notify('fail', T('فشل تنزيل ', 'Download failed: ') + d.name + ' — ' + d.err, 'err');
+      if (/space|enospc/i.test(d.err)) notify('storage', T('مساحة التخزين ممتلئة', 'Storage is full'), 'err');
+    }
+  }
+  delete DL_CTL[d.id]; saveD('downloads'); refreshDl(); pump();
+}
+async function dlNative(d, ctl) {
+  var Fsy = plug('Filesystem');
+  if (!d.offset) { try { if (Fsy.requestPermissions) await Fsy.requestPermissions(); } catch (e) { } }
+  var path = FOLDER + '/' + d.name, last = performance.now();
+  for (; ;) {
+    if (ctl.cancel) return;
+    if (ctl.pause) { d.status = 'paused'; d.speed = 0; return; }
+    var end = d.offset + CH - 1; if (d.total) end = Math.min(end, d.total - 1);
+    var r = await http(d.url, { headers: { 'Range': 'bytes=' + d.offset + '-' + end, 'User-Agent': UA }, responseType: 'blob', timeout: 60000 });
+    if (ctl.cancel) return;
+    if (r.status === 416 && d.total && d.offset >= d.total) break;
+    if (r.status !== 206 && r.status !== 200) throw new Error('HTTP ' + r.status);
+    var data = typeof r.data === 'string' ? r.data : '', n = b64len(data), whole = r.status === 200;
+    var cr = /\/(\d+)\s*$/.exec(r.headers['content-range'] || '');
+    if (cr) d.total = +cr[1]; else if (whole) d.total = n;
+    var first = whole || d.offset === 0;
+    try {
+      if (first) await Fsy.writeFile({ path: path, data: data, directory: d.dir, recursive: true });
+      else await Fsy.appendFile({ path: path, data: data, directory: d.dir });
+    } catch (e) {
+      if (first && d.dir === 'DOCUMENTS') { d.dir = 'CACHE'; d.fallback = true; await Fsy.writeFile({ path: path, data: data, directory: d.dir, recursive: true }); }
+      else throw e;
+    }
+    var now = performance.now(), dt = Math.max(0.05, (now - last) / 1000); last = now;
+    var inst = n / dt; d.speed = d.speed ? d.speed * 0.6 + inst * 0.4 : inst;
+    d.offset = whole ? n : d.offset + n; D.stats.dlBytes += n;
+    refreshDl();
+    if (whole || (d.total && d.offset >= d.total) || n === 0 || (!d.total && n < CH)) break;
+  }
+  if (ctl.cancel) return;
+  if (!d.total) d.total = d.offset;
+  try { var u = await Fsy.getUri({ path: path, directory: d.dir }); d.uri = u.uri; } catch (e) { }
+  d.path = path; d.status = 'done'; d.speed = 0; saveD('stats');
+  notify('download', T('اكتمل التنزيل: ', 'Download complete: ') + d.name + (d.fallback ? T(' (في مجلد مؤقت — استخدم مشاركة)', ' (in temp folder — use Share)') : ''), 'ok');
+}
+async function dlWeb(d, ctl) {
+  var r;
+  try { r = await fetch(d.url); } catch (e) { d.status = 'error'; d.err = T('يمنع الموقع التنزيل من داخل المتصفح (CORS) — فُتح الرابط خارجيًا', 'Site blocks in-page download (CORS) — link opened externally'); openExternal(d.url); return; }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  d.total = +r.headers.get('content-length') || 0; d.webOnly = true;
+  var rd = r.body && r.body.getReader ? r.body.getReader() : null, chunks = [], last = performance.now();
+  if (!rd) { var bb = await r.blob(); chunks = [bb]; d.offset = bb.size; }
+  else for (; ;) {
+    if (ctl.cancel) { try { rd.cancel(); } catch (e) { } return; }
+    var x = await rd.read(); if (x.done) break;
+    chunks.push(x.value); d.offset += x.value.length; D.stats.dlBytes += x.value.length;
+    var now = performance.now(), dt = Math.max(0.05, (now - last) / 1000); last = now; d.speed = d.speed ? d.speed * 0.7 + (x.value.length / dt) * 0.3 : x.value.length / dt;
+    refreshDl();
+  }
+  var blob = new Blob(chunks, { type: r.headers.get('content-type') || mimeOf(d.name) });
+  DL_BLOBS[d.id] = blob; d.total = blob.size; d.status = 'done'; d.speed = 0; saveD('stats');
+  notify('download', T('اكتمل التنزيل: ', 'Download complete: ') + d.name, 'ok');
+  FS.show({ name: d.name, blob: blob });
+}
+function dlPause(id) { var d = D.downloads.filter(function (x) { return x.id === id; })[0]; if (d && DL_CTL[id]) { DL_CTL[id].pause = true; toast(T('سيتوقف بعد الجزء الحالي', 'Will pause after the current chunk')); } }
+function dlResume(id) { var d = D.downloads.filter(function (x) { return x.id === id; })[0]; if (!d) return; d.status = 'queued'; d.err = ''; refreshDl(); pump(); }
+async function dlRemove(id, delFile) {
+  var d = D.downloads.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+  if (DL_CTL[id]) DL_CTL[id].cancel = true;
+  var Fsy = plug('Filesystem');
+  if (Fsy && d.native && d.path && (delFile || d.status !== 'done')) { try { await Fsy.deleteFile({ path: d.path, directory: d.dir }); } catch (e) { } }
+  delete DL_BLOBS[id];
+  D.downloads = D.downloads.filter(function (x) { return x.id !== id; }); saveD('downloads'); refreshDl();
+}
+async function dlOpen(id, share) {
+  var d = D.downloads.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+  try {
+    if (d.native) {
+      var Fsy = plug('Filesystem'), u = await Fsy.getUri({ path: d.path, directory: d.dir });
+      await plug('Share').share({ title: d.name, url: u.uri, dialogTitle: share ? T('مشاركة', 'Share') : T('فتح بواسطة...', 'Open with...') });
+    } else if (DL_BLOBS[id]) { FS.show({ name: d.name, blob: DL_BLOBS[id] }); }
+    else toast(T('الملف لم يعد متاحًا في الذاكرة — أعد التنزيل', 'File no longer in memory — download again'), 'err');
+  } catch (e) { if (e && /cancel/i.test(String(e.message))) return; toast(T('❌ تعذّر الفتح/المشاركة: ', '❌ Cannot open/share: ') + (e && e.message || e), 'err'); }
+}
+
+/* ---- Offline saved pages ---- */
+async function savePage(t) {
+  if (!t || !t.raw) { toast(T('لا توجد صفحة محمّلة للحفظ (الوضع المباشر لا يتيح الحفظ)', 'No loaded page to save (direct mode cannot be saved)'), 'err'); return; }
+  toast(T('جارٍ حفظ الصفحة...', 'Saving page...'));
+  try {
+    var base = t.final || t.url, doc = new DOMParser().parseFromString(t.raw, 'text/html');
+    $$('script,noscript,iframe,object,embed,base,meta[http-equiv]', doc).forEach(function (e) { e.remove(); });
+    var budget = 8 * 1024 * 1024, css = $$('link[rel~=stylesheet][href]', doc).slice(0, 15);
+    for (var i = 0; i < css.length; i++) {
+      try {
+        var cu = absU(css[i].getAttribute('href'), base); var r = await http(cu, { timeout: 12000 });
+        if (r.status < 400 && typeof r.data === 'string' && r.data.length < 600000) {
+          var txt = r.data.replace(/url\(\s*(['"]?)(?!data:|https?:|\/\/)([^'")]+)\1\s*\)/g, function (m, q, p) { return 'url("' + absU(p, cu) + '")'; });
+          var st = doc.createElement('style'); st.textContent = txt; css[i].replaceWith(st);
+        }
+      } catch (e) { }
+    }
+    var imgs = $$('img[src],img[data-fl-src]', doc).slice(0, 40);
+    for (var j = 0; j < imgs.length && budget > 0; j++) {
+      var im = imgs[j], src = im.getAttribute('data-fl-src') || im.getAttribute('src');
+      if (!src || /^data:/.test(src)) continue;
+      try {
+        var iu = absU(src, base);
+        var rr = await http(iu, { responseType: 'blob', timeout: 12000 });
+        if (rr.status < 400 && typeof rr.data === 'string' && rr.data.length < 2000000) {
+          var mt = (rr.headers['content-type'] || 'image/jpeg').split(';')[0];
+          im.setAttribute('src', 'data:' + mt + ';base64,' + rr.data); budget -= rr.data.length;
+        } else im.setAttribute('src', iu);
+      } catch (e) { im.setAttribute('src', absU(src, base)); }
+      im.removeAttribute('data-fl-src'); im.removeAttribute('srcset'); im.removeAttribute('loading');
+    }
+    $$('a[href]', doc).forEach(function (a) { a.setAttribute('href', absU(a.getAttribute('href'), base) || '#'); });
+    var head = doc.head; head.insertAdjacentHTML('afterbegin', '<meta charset="utf-8"><base href="' + esc(base) + '"><meta name="viewport" content="width=device-width,initial-scale=1">');
+    var html = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+    var text = (doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 100000).toLowerCase();
+    var rec = { id: uid(), title: t.title || hostOf(base), url: t.url, t: Date.now(), size: html.length, html: html, text: text, folder: '' };
+    await idb('pages', 'put', rec);
+    notify('download', T('تم حفظ الصفحة للقراءة دون اتصال (الحجم ', 'Page saved for offline reading (size ') + fmtB(rec.size) + ')', 'ok');
+  } catch (e) {
+    toast(T('❌ فشل حفظ الصفحة: ', '❌ Failed to save page: ') + (e && e.message || e), 'err');
+  }
+}
+async function openSaved(id) {
+  var rec = await idb('pages', 'get', id).catch(function () { return null; });
+  if (!rec) { toast(T('الصفحة غير موجودة', 'Page not found'), 'err'); return; }
+  closeSheet();
+  var t = curTab(); if (t.url) t = newTab(); 
+  t.stack = [{ u: rec.url, m: 'GET', b: '', title: rec.title }]; t.idx = 0; t.url = rec.url; t.title = rec.title; t.raw = rec.html; t.mode = 'render'; t.final = rec.url; t.html = processHtml(rec.html, rec.url, t).html;
+  t.offline = true; t.token++; t.loading = true; t.note = T('نسخة محفوظة للقراءة دون اتصال. الصفحات التفاعلية المعتمدة على خدمات خارجية قد لا تعمل بالكامل.', 'Saved offline copy. Interactive pages that depend on external services may not work fully.');
+  go('browser'); mountFrame(t);
+}
+
+/* ========= UI framework & main views ========= */
+var view = 'home', OV = [], ACT = {}, ASK = null, DLF = 'all', BMG = '', SUGT = null;
+var LOGO = '<svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M36 8L16 36h13l-3 20 22-30H35z" fill="#fff"/></svg>';
+var IC = {
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  dl: '<path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  tabs: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 9h16"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>', fwd: '<path d="M9 18l6-6-6-6"/>',
+  reload: '<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>', stop: '<path d="M6 6l12 12M18 6L6 18"/>',
+  menu: '<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  bars: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+function ic(n, flip) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (flip ? ' class="flip"' : '') + '>' + IC[n] + '</svg>'; }
+
+function openSheet(html, full) {
+  var w = document.createElement('div'); w.className = 'nb on';
+  w.innerHTML = '<div class="back" data-a="closeSheet"></div><div class="sheet' + (full ? ' full' : '') + '">' + html + '</div>';
+  $('#layer').appendChild(w); OV.push(w);
+  return $('.sheet', w);
+}
+function closeSheet() {
+  var w = OV.pop(); if (w) w.remove();
+  if (ASK && !OV.some(function (x) { return x === ASK.w; })) { var a = ASK; ASK = null; a.res(null); }
+  if (FS.purl) { try { URL.revokeObjectURL(FS.purl); } catch (e) { } FS.purl = null; }
+}
+function closeAllSheets() { while (OV.length) closeSheet(); }
+function ask(title, fields, ok) {
+  return new Promise(function (res) {
+    var sh = openSheet('<h2>' + title + '</h2>' + fields.map(function (f) {
+      return '<label class="muted">' + f.l + '</label>' + (f.area ? '<textarea class="fld" rows="5" data-k="' + f.k + '" placeholder="' + esc(f.ph || '') + '">' + esc(f.v || '') + '</textarea>' : '<input class="fld" data-k="' + f.k + '" value="' + esc(f.v || '') + '" placeholder="' + esc(f.ph || '') + '">');
+    }).join('') + '<div class="row"><button class="btn" style="flex:1" data-a="askOk">' + (ok || T('حفظ', 'Save')) + '</button><button class="btn alt" data-a="closeSheet">' + T('إلغاء', 'Cancel') + '</button></div>');
+    ASK = { res: res, w: OV[OV.length - 1], sh: sh };
+  });
+}
+ACT.askOk = function () {
+  if (!ASK) return; var a = ASK, v = {}; $$('[data-k]', a.sh).forEach(function (i) { v[i.dataset.k] = i.value; });
+  ASK = null; closeSheet(); a.res(v);
+};
+function confirmBox(msg, okLabel) {
+  return new Promise(function (res) {
+    var sh = openSheet('<p>' + esc(msg) + '</p><div class="row"><button class="btn dng" style="flex:1" data-a="cfYes">' + (okLabel || T('تأكيد', 'Confirm')) + '</button><button class="btn alt" style="flex:1" data-a="closeSheet">' + T('إلغاء', 'Cancel') + '</button></div>');
+    ASK = { res: function (v) { res(!!v); }, w: OV[OV.length - 1], sh: sh };
+  });
+}
+ACT.cfYes = function () { var a = ASK; ASK = null; closeSheet(); if (a) a.res(true); };
+ACT.closeSheet = function () { closeSheet(); };
+
+/* ---- rendering ---- */
+function go(v) { view = v; render(); }
+function render() {
+  var t = curTab(), main = $('#main'), keep = main.dataset.v === view ? main.scrollTop : 0;
+  $('#app').classList.toggle('priv', !!t.private);
+  var br = view === 'browser' && !!t.url;
+  if (view === 'browser' && !t.url) view = 'home';
+  $('#top').classList.toggle('on', br); $('#bw').classList.toggle('on', br);
+  main.style.display = br ? 'none' : '';
+  if (!br) {
+    var h = { home: vHome, search: vSearch, tabs: vTabs, downloads: vDownloads, bookmarks: vBookmarks }[view] || vHome;
+    main.innerHTML = h(); main.dataset.v = view; main.scrollTop = keep;
+    if (view === 'search') { var i = $('#q'); if (i && !i.dataset.f) { i.dataset.f = 1; setTimeout(function () { i.focus(); }, 60); } updateSugs(); }
+  }
+  var nv = { home: ['home', T('الرئيسية', 'Home')], search: ['search', T('بحث', 'Search')], downloads: ['dl', T('التنزيلات', 'Downloads')], bookmarks: ['star', T('المفضلة', 'Bookmarks')], tabs: ['tabs', T('التبويبات', 'Tabs')] };
+  $('#nav').innerHTML = Object.keys(nv).map(function (k) {
+    var on = view === k || (view === 'browser' && k === 'home' && false);
+    return '<button class="' + (on ? 'on' : '') + '" data-a="nav" data-v="' + k + '">' + ic(nv[k][0]) + '<span>' + nv[k][1] + '</span>' + (k === 'tabs' ? '<b class="badge">' + tabs.length + '</b>' : '') + '</button>';
+  }).join('');
+  chrome();
+}
+ACT.nav = function (v) { if (v === 'home' || v === 'search' || v === 'tabs' || v === 'downloads' || v === 'bookmarks') go(v); };
+
+function secure(u) { return /^https:/i.test(u); }
+function chrome() {
+  var t = curTab(); if (!t) return;
+  var top = $('#top'); if (!top || view !== 'browser') return;
+  var can = t.idx > 0, fw = t.idx < t.stack.length - 1;
+  var h = hostOf(t.url) || t.url;
+  top.innerHTML = '<button class="ib" data-a="back" ' + (can ? '' : 'disabled') + '>' + ic('back', 1) + '</button><button class="ib" data-a="fwd" ' + (fw ? '' : 'disabled') + '>' + ic('fwd', 1) + '</button>' +
+    '<button class="urlbox" data-a="editUrl"><span style="color:' + (secure(t.url) ? 'var(--ok)' : 'var(--warn)') + '">' + (secure(t.url) ? '🔒' : '⚠') + '</span><span class="lt">' + esc(h) + '</span>' + (t.private ? '<span class="pill p">🕶</span>' : '') + '</button>' +
+    '<button class="ib" data-a="reload">' + (t.loading ? ic('stop') : ic('reload')) + '</button><button class="ib" data-a="pageMenu">' + ic('menu') + '</button>' +
+    '<div class="prog"><i style="width:' + (t.loading || t.prog ? t.prog : 0) + '%"></i></div>';
+  var b = '', eff = effMode(t), host = hostOf(t.url);
+  if (t.private) b += '<div class="banner p">🕶 ' + T('تصفح خاص — لا يُحفظ السجل ولا التخزين المؤقت لهذه الجلسة. هذا لا يخفي هويتك عن المواقع أو مزود الإنترنت.', 'Private browsing — no history or cache saved. This does not hide you from sites or your ISP.') + '</div>';
+  if (!NET.online) b += '<div class="banner e">📴 ' + T('لا يوجد اتصال بالإنترنت', 'You are offline') + ' <button class="btn sm" data-a="reload">' + T('إعادة المحاولة', 'Retry') + '</button></div>';
+  else if (NET.weak) b += '<div class="banner w">📶 ' + T('اتصال ضعيف (' + netLabel() + ')', 'Weak connection (' + netLabel() + ')') + (S.weakAuto === 'auto' ? ' — ' + T('توفير البيانات مفعّل', 'Data Saver active') : (S.weakAuto === 'suggest' && effMode(t) !== 'saver' ? ' <button class="btn sm" data-a="setModeTab" data-v="saver">' + T('تفعيل توفير البيانات', 'Enable Data Saver') + '</button>' : '')) + '</div>';
+  if (t.loading) b += '<div class="banner">⏳ ' + esc(t.status || T('جارٍ التحميل...', 'Loading...')) + '</div>';
+  else if (t.status) b += '<div class="banner w">' + esc(t.status) + ' <button class="btn sm" data-a="reload">' + T('إعادة التحميل', 'Reload') + '</button></div>';
+  if (t.stale) b += '<div class="banner w">🗂 ' + T('تعذّر الاتصال — هذه نسخة مخزنة مؤقتًا وقد تكون قديمة.', 'Offline — this is a cached copy and may be outdated.') + ' <button class="btn sm" data-a="forceReload">' + T('إعادة التحميل', 'Reload') + '</button></div>';
+  if (eff === 'extreme' && t.mode === 'render' && t.html) b += '<div class="banner">⚡ ' + T('السرعة القصوى: صور مؤجلة وتحريكات معطّلة.', 'Extreme: lazy images, animations off.') + ' <button class="btn sm" data-a="setModeTab" data-v="fast">' + T('تحميل كامل', 'Full load') + '</button></div>';
+  if (t.pr && t.pr.saver && t.html) b += '<div class="banner">💾 ' + T('توفير البيانات: الصور مؤجلة (اضغط على صورة لتحميلها).', 'Data Saver: images deferred (tap an image to load).') + ' <button class="btn sm" data-a="loadImgs">' + T('تحميل كل الصور', 'Load all images') + '</button></div>';
+  if (t.blockedN) b += '<div class="banner">🛡 ' + T('حُجب ' + t.blockedN + ' عنصر إعلاني/تتبع في هذه الصفحة', t.blockedN + ' ad/tracker items blocked on this page') + '</div>';
+  if (t.note) b += '<div class="banner w">ℹ️ ' + esc(t.note) + ' <button class="btn sm" data-a="openExt">' + T('فتح خارجيًا', 'Open externally') + '</button></div>';
+  if (t.mode === 'direct' && !t.note) b += '<div class="banner">🌐 ' + T('الوضع المباشر: إذا ظهرت الصفحة فارغة فالموقع يمنع التضمين.', 'Direct mode: if the page is blank the site blocks embedding.') + ' <button class="btn sm" data-a="openExt">' + T('فتح خارجيًا', 'Open externally') + '</button></div>';
+  var bn = $('#bn'); if (bn) bn.innerHTML = b;
+  var eb = $('#errBox');
+  if (eb) {
+    if (t.err) {
+      eb.style.display = 'flex';
+      eb.innerHTML = '<div class="empty"><span class="e">' + (t.err.kind === 'ssl' ? '🔓' : '📡') + '</span><h2>' + (t.err.kind === 'ssl' ? T('اتصال غير آمن', 'Insecure connection') : T('تعذّر تحميل الصفحة', 'Could not load page')) + '</h2><p>' + esc(t.err.msg) + '</p><p class="muted lt">' + esc(t.err.url) + '</p>' +
+        '<div class="row" style="justify-content:center;flex-wrap:wrap">' + (t.err.kind !== 'ssl' ? '<button class="btn" data-a="forceReload">🔄 ' + T('إعادة المحاولة', 'Retry') + '</button><button class="btn alt" data-a="directMode">🌐 ' + T('الوضع المباشر', 'Direct mode') + '</button>' : '') + '<button class="btn alt" data-a="openExt">↗ ' + T('فتح خارجيًا', 'Open externally') + '</button></div></div>';
+    } else eb.style.display = 'none';
+  }
+}
+window.refreshNetUI = function () {
+  var p = $('#netpill'); if (p) p.innerHTML = netHtml();
+  var c = $('#netcard'); if (c) c.innerHTML = netCard();
+  if (view === 'browser') chrome();
+};
+function netHtml() { return '<span class="dot ' + (!NET.online ? 'o' : NET.weak ? 'w' : '') + '"></span> ' + esc(netLabel()); }
+function netCard() {
+  return '<div class="row" style="justify-content:space-between"><b>' + netHtml() + '</b><button class="btn sm alt" data-a="probe">' + T('قياس الآن', 'Measure now') + '</button></div>' +
+    '<div class="muted" style="margin-top:6px">' + T('زمن الاستجابة: ', 'Latency: ') + (NET.avg != null ? NET.avg + ' ms' : T('لم يُقَس بعد', 'not measured yet')) + ' · ' + T('الاستقرار: ', 'Stability: ') + (NET.stability || '—') + (NET.type ? ' · ' + NET.type.toUpperCase() : '') + '</div>';
+}
+ACT.probe = function () { probeNet(); toast(T('جارٍ القياس...', 'Measuring...')); };
+
+function sitesGrid(list, kind) {
+  return '<div class="grid">' + list.map(function (b) {
+    return '<button class="site" data-a="open" data-v="' + esc(b.url) + '"' + (kind === 'bm' ? ' data-id="' + b.id + '"' : '') + '>' + iconHtml(b.title, b.url, b.icon) + '<b>' + esc(b.title) + '</b></button>';
+  }).join('') + '</div>';
+}
+function modeChips() {
+  var m = S.mode;
+  return '<div class="scroll">' + [['fast', '⚡ FAST'], ['extreme', '🚀 EXTREME'], ['saver', '💾 DATA SAVER']].map(function (x) { return '<button class="chip ' + (m === x[0] ? 'on' : '') + '" data-a="setMode" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+}
+function engineChips() {
+  var cur = curEngine().id;
+  return '<div class="scroll">' + ENGINES().map(function (e) { return '<button class="chip ' + (e.id === cur ? 'on' : '') + '" data-a="pickEngine" data-v="' + e.id + '">' + esc(e.n) + '</button>'; }).join('') + '</div>';
+}
+function vHome() {
+  var t = curTab(), favs = D.bookmarks.filter(function (b) { return !BMG || b.group === BMG; }).slice(0, 12);
+  var tops = Object.keys(D.visits).map(function (h) { return { h: h, v: D.visits[h] }; }).sort(function (a, b) { return b.v.n - a.v.n; }).slice(0, 8).map(function (x) { return { url: x.v.url, title: x.h }; });
+  var h = '<div class="row" style="justify-content:flex-end"><button class="ib" data-a="tools" aria-label="menu">' + ic('bars') + '</button></div>' +
+    '<div class="logo">' + LOGO + '<span>FLASH</span></div><div class="tag">THE WEB. AT LIGHT SPEED.</div>' +
+    '<div class="row" style="justify-content:center;margin-bottom:12px;flex-wrap:wrap"><span class="pill" id="netpill">' + netHtml() + '</span>' + (t.private ? '<span class="pill p">🕶 ' + T('تصفح خاص', 'Private') + '</span>' : '') + '</div>' +
+    '<div class="sbar" data-a="nav" data-v="search"><span style="padding:0 6px">🔍</span><span class="muted" style="flex:1">' + T('ابحث أو اكتب عنوان موقع', 'Search or type a URL') + '</span>' + (S.voice ? '<button class="ib" data-a="voice">' + ic('mic') + '</button>' : '') + '<button class="ib" data-a="imgSearch">' + ic('cam') + '</button></div>' +
+    engineChips() + modeChips();
+  h += '<div class="card"><div class="row" style="justify-content:space-between"><h2>⭐ ' + T('المواقع المفضلة', 'Favorites') + '</h2><button class="btn sm alt" data-a="bmAdd">+ ' + T('إضافة', 'Add') + '</button></div>';
+  if (D.groups.length) h += '<div class="scroll"><button class="chip ' + (!BMG ? 'on' : '') + '" data-a="homeGroup" data-v="">' + T('الكل', 'All') + '</button>' + D.groups.map(function (g) { return '<button class="chip ' + (BMG === g ? 'on' : '') + '" data-a="homeGroup" data-v="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>';
+  h += favs.length ? sitesGrid(favs, 'bm') : '<div class="muted">' + T('لم تضف مواقع بعد. اضغط «إضافة».', 'No sites yet. Tap Add.') + '</div>';
+  h += '</div>';
+  if (S.topSites) h += '<div class="card"><h2>🔥 ' + T('الأكثر زيارة', 'Most visited') + '</h2>' + (tops.length ? sitesGrid(tops) : '<div class="muted">' + T('ستظهر هنا المواقع التي تزورها باستمرار.', 'Sites you visit often will appear here.') + '</div>') + '</div>';
+  if (S.showRecent) h += '<div class="card"><div class="row" style="justify-content:space-between"><h2>🕘 ' + T('آخر عمليات البحث', 'Recent searches') + '</h2>' + (D.searches.length ? '<button class="btn sm alt" data-a="clearSearches">' + T('مسح الكل', 'Clear all') + '</button>' : '') + '</div>' +
+    (D.searches.length ? D.searches.slice(0, 6).map(function (s, i) { return '<div class="li"><button class="tx" style="text-align:start" data-a="searchQ" data-v="' + esc(s.q) + '"><b>' + esc(s.q) + '</b></button><button class="ib" data-a="delSearch" data-v="' + i + '">✕</button></div>'; }).join('') : '<div class="muted">' + T('لا توجد عمليات بحث حديثة.', 'No recent searches.') + '</div>') + '</div>';
+  h += '<div class="card"><h2>📶 ' + T('حالة الإنترنت', 'Network status') + '</h2><div id="netcard">' + netCard() + '</div></div>';
+  h += '<div class="card"><h2>📊 ' + T('إحصاءات مقيسة', 'Measured stats') + '</h2><div class="muted">' + T('عناصر إعلانية/تتبع محجوبة: ', 'Ads/trackers blocked: ') + D.stats.blocked + '<br>' + T('بيانات صفحات HTML التي جلبها FLASH: ', 'HTML page data fetched by FLASH: ') + fmtB(D.stats.pageBytes) + '<br>' + T('بيانات التنزيلات: ', 'Downloaded data: ') + fmtB(D.stats.dlBytes) + '<br><i>' + T('لا تشمل الصور والموارد التي تحمّلها الصفحة بنفسها، ولا نعرض نسبة «توفير» غير مقيسة.', 'Excludes images/resources the page loads itself; no unmeasured “savings %” is shown.') + '</i></div></div>';
+  return h;
+}
+ACT.homeGroup = function (v) { BMG = v; render(); };
+ACT.pickEngine = function (v) {
+  SESS_ENGINE = v; var q = $('#q'); if (view === 'search' && q && q.value.trim()) { doSearch(q.value); return; } render();
+};
+ACT.setMode = function (v) { S.mode = v; saveS(); toast(T('تم تغيير الوضع: ', 'Mode changed: ') + v.toUpperCase()); var t = curTab(); if (t && t.raw && view === 'browser') reprocess(t); render(); };
+ACT.setModeTab = function (v) { var t = curTab(); t.modeOv = v; reprocess(t); };
+function reprocess(t) {
+  if (!t.raw) { loadTab(t, { hist: true }); return; }
+  var pr = processHtml(t.raw, t.final || t.url, t); t.html = pr.html; t.pr = pr; t.blockedN = pr.blocked; t.loading = true; t.token++; mountFrame(t); chrome();
+}
+ACT.loadImgs = function () { var fr = $('#fr'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ flash: 1, type: 'loadImages' }, '*'); toast(T('جارٍ تحميل الصور...', 'Loading images...')); };
+
+/* ---- search view ---- */
+function vSearch() {
+  var t = curTab(), pre = t.url && view === 'search' && SEARCH_PRE ? t.url : '';
+  return '<div class="sbar"><span style="padding:0 6px">🔍</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + T('ابحث أو اكتب عنوانًا...', 'Search or type a URL...') + '" value="' + esc(pre) + '">' +
+    (S.voice ? '<button class="ib" data-a="voice">' + ic('mic') + '</button>' : '') + '<button class="ib" data-a="imgSearch">' + ic('cam') + '</button><button class="btn sm" data-a="doSearch">' + T('بحث', 'Go') + '</button></div>' +
+    '<div style="margin-top:10px">' + engineChips() + '</div><div class="muted" style="margin-bottom:6px">' + T('المحرك الحالي: ', 'Current engine: ') + esc(curEngine().n) + '</div><div id="sugs"></div>';
+}
+var SEARCH_PRE = false;
+ACT.editUrl = function () { SEARCH_PRE = true; go('search'); SEARCH_PRE = false; var q = $('#q'); if (q) setTimeout(function () { q.select(); }, 80); };
+ACT.openSearch = function () { go('search'); };
+function doSearch(txt) {
+  var r = resolveInput(txt); if (!r) { toast(T('أدخل عنوانًا أو كلمات للبحث', 'Enter an address or search words'), 'err'); return; }
+  if (r.search) addSearch(r.q);
+  if (!r.search && isDlUrl(r.url)) { confirmDownload(r.url); return; }
+  var t = curTab(); t.mode = r.search || !t.mode ? 'render' : t.mode; if (t.mode === 'direct' && !t.translated) t.mode = 'render';
+  t.modeOv = undefined; nav(t, r.url); go('browser');
+}
+ACT.doSearch = function () { var q = $('#q'); if (q) doSearch(q.value); };
+ACT.searchQ = function (v) { doSearch(v); };
+ACT.go = function (v) { closeAllSheets(); doSearch(v); };
+ACT.open = function (v) { closeAllSheets(); doSearch(v); };
+ACT.delSearch = function (v) { D.searches.splice(+v, 1); saveD('searches'); render(); };
+ACT.clearSearches = function () { D.searches = []; saveD('searches'); render(); toast(T('تم مسح سجل البحث', 'Search history cleared'), 'ok'); };
+function updateSugs() {
+  var box = $('#sugs'), q = $('#q'); if (!box || !q) return;
+  var v = q.value.trim().toLowerCase(), items = [];
+  D.searches.filter(function (s) { return !v || s.q.toLowerCase().indexOf(v) >= 0; }).slice(0, 5).forEach(function (s) { items.push(['🕘', s.q]); });
+  if (v) D.history.filter(function (h) { return (h.url + ' ' + h.title).toLowerCase().indexOf(v) >= 0; }).slice(0, 3).forEach(function (h) { items.push(['🌐', h.url, h.title]); });
+  var ex = (box._ex || []).slice(0, 6); ex.forEach(function (s) { items.push(['🔍', s]); });
+  if (v && isUrlLike(v) === false) items.unshift(['🔎', q.value.trim()]);
+  box.innerHTML = items.length ? '<div class="sug">' + items.map(function (i) { return '<button data-a="go" data-v="' + esc(i[1]) + '"><span>' + i[0] + '</span><span class="lt" style="text-align:start">' + esc(i[2] || i[1]) + '</span></button>'; }).join('') + '</div>' : '';
+}
+async function fetchSugs(q) {
+  if (!S.suggest || !q || curTab().private && false) return;
+  try {
+    var r = await http('https://suggestqueries.google.com/complete/search?client=firefox&hl=' + S.lang + '&q=' + encodeURIComponent(q), { timeout: 4000 });
+    var j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+    var box = $('#sugs'), cur = $('#q'); if (!box || !cur || cur.value.trim() !== q) return;
+    box._ex = (j && j[1]) || []; updateSugs();
+  } catch (e) { }
+}
+document.addEventListener('input', function (e) {
+  if (e.target && e.target.id === 'q') { updateSugs(); clearTimeout(SUGT); var v = e.target.value.trim(); if (v.length > 1 && !isUrlLike(v)) SUGT = setTimeout(function () { fetchSugs(v); }, 250); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'q') { e.preventDefault(); doSearch(e.target.value); } });
+ACT.voice = function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(T('البحث الصوتي غير مدعوم في هذا الجهاز. استخدم زر الميكروفون في لوحة المفاتيح.', 'Voice search is not supported on this device. Use your keyboard microphone.'), 'err', 6000); go('search'); return; }
+  go('search');
+  try {
+    var rec = new SR(); rec.lang = S.lang === 'ar' ? 'ar-SA' : 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onresult = function (e) { var q = $('#q'); if (q) { q.value = e.results[0][0].transcript; q.focus(); updateSugs(); } toast(T('راجع النص ثم اضغط بحث', 'Review the text then press Go'), 'ok'); };
+    rec.onerror = function (e) { toast(T('تعذّر التعرف على الصوت: ', 'Voice recognition failed: ') + e.error, 'err'); };
+    rec.start(); toast(T('🎙 تحدّث الآن...', '🎙 Speak now...'));
+  } catch (e) { toast(T('تعذّر تشغيل الميكروفون: ', 'Cannot start microphone: ') + (e && e.message || e), 'err'); }
+};
+
+/* ---- tabs view ---- */
+function vTabs() {
+  var h = '<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">' + T('التبويبات', 'Tabs') + ' (' + tabs.length + ')</h2><div class="row"><button class="btn sm" data-a="tabNew">+ ' + T('جديد', 'New') + '</button><button class="btn sm" style="background:var(--ac2)" data-a="tabNewPrivate">🕶 ' + T('خاص', 'Private') + '</button></div></div>';
+  h += '<div class="scroll"><button class="chip" data-a="restoreClosed">↩ ' + T('استعادة مغلق', 'Restore closed') + ' (' + closedTabs.length + ')</button><button class="chip" data-a="multiOpen">🔗 ' + T('فتح روابط متعددة', 'Open multiple links') + '</button><button class="chip" data-a="closeAll">🗑 ' + T('إغلاق الكل', 'Close all') + '</button></div>';
+  h += '<div class="tabg">' + tabs.map(function (t) {
+    var snip = t.pr && t.pr.snip ? t.pr.snip : '';
+    return '<div class="tabc ' + (t.id === activeId ? 'on' : '') + (t.private ? ' pv' : '') + '"><button style="display:block;width:100%;text-align:start" data-a="tabSel" data-v="' + t.id + '"><div class="pv">' + (t.url ? iconHtml(t.title, t.url) : '<span style="font-size:1.8rem">🏠</span>') + '</div><div class="ft"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (t.private ? '🕶 ' : '') + esc(t.title || hostOf(t.url) || T('تبويب جديد', 'New tab')) + '</b><span class="muted lt" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(hostOf(t.url) || '') + '</span>' + (snip ? '<span class="muted" style="display:block;font-size:.7rem;max-height:2.6em;overflow:hidden">' + esc(snip) + '</span>' : '') + (t.suspended ? '<span class="pill">💤 ' + T('معلّق', 'suspended') + '</span>' : '') + '</div></button><button class="x" data-a="tabClose" data-v="' + t.id + '">✕</button>' +
+      (t.url ? '<div class="row" style="padding:0 6px 6px"><button class="btn sm alt" data-a="tabReload" data-v="' + t.id + '">🔄</button><button class="btn sm alt" data-a="tabCopy" data-v="' + t.id + '">📋</button><button class="btn sm alt" data-a="tabShare" data-v="' + t.id + '">📤</button></div>' : '') + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+function tabById(id) { return tabs.filter(function (t) { return t.id === id; })[0]; }
+ACT.tabNew = function () { newTab(); };
+ACT.tabNewPrivate = function () { newTab('', { private: true }); toast(T('🕶 فُتح تبويب خاص', '🕶 Private tab opened'), ''); };
+ACT.tabSel = function (v) { var t = tabById(v); if (t) showTab(t); };
+ACT.tabClose = function (v) { closeTab(v); };
+ACT.tabReload = function (v) { var t = tabById(v); if (t) { activeId = t.id; go('browser'); loadTab(t, { force: true }); } };
+ACT.tabCopy = function (v) { var t = tabById(v); if (t) copyText(t.url); };
+ACT.tabShare = function (v) { var t = tabById(v); if (t) shareLink(t.url, t.title); };
+ACT.restoreClosed = restoreClosed;
+ACT.closeAll = async function () { if (await confirmBox(T('إغلاق جميع التبويبات؟', 'Close all tabs?'))) closeAllTabs(); };
+ACT.multiOpen = async function () {
+  var v = await ask(T('فتح روابط متعددة', 'Open multiple links'), [{ k: 'urls', l: T('رابط في كل سطر', 'One link per line'), area: 1, ph: 'example.com' }], T('فتح', 'Open'));
+  if (!v) return; var n = 0;
+  v.urls.split(/\s+/).filter(Boolean).slice(0, 15).forEach(function (u) { var r = resolveInput(u); if (r) { var t = mkTab(curTab().private); tabs.push(t); activeId = t.id; nav(t, r.url); n++; } });
+  if (n) { persistTabs(); go('tabs'); toast(T('فُتح ', 'Opened ') + n + T(' تبويبات', ' tabs'), 'ok'); }
+};
+function copyText(s) {
+  var done = function () { toast(T('تم نسخ الرابط', 'Link copied'), 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, function () { fbCopy(s); done(); }); else { fbCopy(s); done(); }
+}
+function fbCopy(s) { var a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) { } a.remove(); }
+async function shareLink(url, title) {
+  try {
+    var Sh = plug('Share');
+    if (Sh) await Sh.share({ title: title || url, url: url, dialogTitle: T('مشاركة الصفحة', 'Share page') });
+    else if (navigator.share) await navigator.share({ title: title || url, url: url });
+    else { copyText(url); }
+  } catch (e) { if (!/cancel|abort/i.test(String(e && (e.message || e.name)))) toast(T('❌ فشلت المشاركة: ', '❌ Share failed: ') + (e && e.message || e), 'err'); }
+}
+
+/* ---- downloads view ---- */
+function vDownloads() {
+  var F = [['all', T('الكل', 'All')], ['doc', T('مستندات', 'Docs')], ['media', T('وسائط', 'Media')], ['img', T('صور', 'Images')], ['zip', T('أرشيف', 'Archives')], ['apk', 'APK'], ['other', T('أخرى', 'Other')]];
+  var list = D.downloads.filter(function (d) { return DLF === 'all' || d.type === DLF; });
+  var h = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">⬇ ' + T('التنزيلات', 'Downloads') + '</h2><button class="btn sm" data-a="dlAdd">+ ' + T('رابط', 'URL') + '</button></div>' +
+    '<div class="muted" style="margin-bottom:8px">' + T('المجلد: Documents/' + FOLDER + ' · المتزامنة: ' + S.maxDl, 'Folder: Documents/' + FOLDER + ' · Concurrent: ' + S.maxDl) + '</div>' +
+    '<div class="scroll">' + F.map(function (f) { return '<button class="chip ' + (DLF === f[0] ? 'on' : '') + '" data-a="dlFilter" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+  if (!list.length) return h + '<div class="empty"><span class="e">📥</span>' + T('لا توجد تنزيلات. اضغط على رابط ملف داخل أي صفحة أو أضف رابطًا.', 'No downloads. Tap a file link on any page or add a URL.') + '</div>';
+  return h + list.map(function (d) {
+    var pct = d.total ? Math.min(100, Math.round(d.offset / d.total * 100)) : 0, eta = d.speed > 0 && d.total ? (d.total - d.offset) / d.speed : NaN;
+    var st = { queued: d.wait ? T('بانتظار Wi-Fi', 'Waiting for Wi-Fi') : T('في الانتظار', 'Queued'), downloading: T('جارٍ التنزيل', 'Downloading'), paused: T('متوقف مؤقتًا', 'Paused'), done: T('مكتمل', 'Done'), error: T('فشل', 'Failed') }[d.status] || d.status;
+    var btns = '';
+    if (d.status === 'downloading' && d.native) btns += '<button class="btn sm alt" data-a="dlPause" data-v="' + d.id + '">⏸</button>';
+    if (d.status === 'paused' || d.status === 'error') btns += '<button class="btn sm alt" data-a="dlResume" data-v="' + d.id + '">▶</button>';
+    if (d.status === 'done') btns += '<button class="btn sm" data-a="dlOpen" data-v="' + d.id + '">' + T('فتح بـ…', 'Open with…') + '</button><button class="btn sm alt" data-a="dlShare" data-v="' + d.id + '">📤</button>';
+    btns += d.status === 'done' ? '<button class="btn sm dng" data-a="dlDel" data-v="' + d.id + '">🗑</button>' : '<button class="btn sm dng" data-a="dlCancel" data-v="' + d.id + '">✕</button>';
+    return '<div class="card"><div class="li" style="padding-top:0"><div class="tx"><b>' + esc(d.name) + '</b><span class="lt">' + esc(hostOf(d.url)) + '</span></div><span class="pill">' + st + '</span></div>' +
+      (d.status !== 'done' ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') +
+      '<div class="muted">' + fmtB(d.offset) + (d.total ? ' / ' + fmtB(d.total) : '') + (d.status === 'downloading' ? ' · ' + fmtB(d.speed) + '/s · ' + T('متبقٍ ', 'ETA ') + fmtT(eta) : '') + (d.err ? '<br><span style="color:var(--err)">' + esc(d.err) + '</span>' : '') + (d.fallback ? '<br>' + T('حُفظ في مجلد مؤقت — استخدم مشاركة', 'Saved to temp folder — use Share') : '') + '</div><div class="row" style="margin-top:8px;flex-wrap:wrap">' + btns + '</div></div>';
+  }).join('');
+}
+function refreshDl() { if (view === 'downloads') render(); }
+ACT.dlFilter = function (v) { DLF = v; render(); };
+ACT.dlStart = function (v) { startDownload(v); };
+ACT.dlView = function (v) { closeSheet(); var t = curTab(); t.mode = 'direct'; nav(t, v); go('browser'); };
+ACT.dlPause = function (v) { dlPause(v); };
+ACT.dlResume = function (v) { dlResume(v); };
+ACT.dlCancel = async function (v) { if (await confirmBox(T('إلغاء التنزيل وحذف الجزء المحمّل؟', 'Cancel download and delete partial file?'))) dlRemove(v, true); };
+ACT.dlDel = async function (v) { if (await confirmBox(T('حذف الملف من الجهاز؟', 'Delete file from device?'))) dlRemove(v, true); };
+ACT.dlOpen = function (v) { dlOpen(v, false); };
+ACT.dlShare = function (v) { dlOpen(v, true); };
+ACT.dlAdd = async function () { var v = await ask(T('تنزيل من رابط', 'Download from URL'), [{ k: 'u', l: T('رابط الملف', 'File URL'), ph: 'https://' }], T('تنزيل', 'Download')); if (v && /^https?:\/\//i.test(v.u.trim())) confirmDownload(v.u.trim()); else if (v) toast(T('رابط غير صالح', 'Invalid URL'), 'err'); };
+
+/* ---- bookmarks view ---- */
+function vBookmarks() {
+  var list = D.bookmarks.filter(function (b) { return !BMG || b.group === BMG; });
+  var h = '<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">⭐ ' + T('المفضلة', 'Bookmarks') + '</h2><div class="row"><button class="btn sm alt" data-a="grpAdd">+ ' + T('مجموعة', 'Group') + '</button><button class="btn sm" data-a="bmAdd">+ ' + T('موقع', 'Site') + '</button></div></div>';
+  h += '<div class="scroll"><button class="chip ' + (!BMG ? 'on' : '') + '" data-a="homeGroup" data-v="">' + T('الكل', 'All') + '</button>' + D.groups.map(function (g) { return '<button class="chip ' + (BMG === g ? 'on' : '') + '" data-a="homeGroup" data-v="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>';
+  if (BMG) h += '<button class="btn sm dng" data-a="grpDel" style="margin-bottom:8px">🗑 ' + T('حذف المجموعة', 'Delete group') + '</button>';
+  if (!list.length) return h + '<div class="empty"><span class="e">⭐</span>' + T('لا توجد مواقع. أضف موقعًا أو استخدم «إضافة للمفضلة» من قائمة الصفحة.', 'No sites. Add one or use “Bookmark” from the page menu.') + '</div>';
+  return h + '<div class="card">' + list.map(function (b) {
+    return '<div class="li"><button data-a="open" data-v="' + esc(b.url) + '">' + iconHtml(b.title, b.url, b.icon) + '</button><button class="tx" style="text-align:start" data-a="open" data-v="' + esc(b.url) + '"><b>' + esc(b.title) + '</b><span class="lt">' + esc(b.url) + '</span>' + (b.group ? '<span class="pill">' + esc(b.group) + '</span>' : '') + '</button>' +
+      '<button class="ib" data-a="bmUp" data-v="' + b.id + '">↑</button><button class="ib" data-a="bmDown" data-v="' + b.id + '">↓</button><button class="ib" data-a="bmEdit" data-v="' + b.id + '">✏️</button><button class="ib" data-a="bmDel" data-v="' + b.id + '">🗑</button></div>';
+  }).join('') + '</div>';
+}
+function bmFields(b) { return [{ k: 'title', l: T('الاسم', 'Name'), v: b.title }, { k: 'url', l: T('الرابط', 'URL'), v: b.url, ph: 'https://' }, { k: 'icon', l: T('الأيقونة (رمز تعبيري أو حرف، اختياري)', 'Icon (emoji or letter, optional)'), v: b.icon }, { k: 'group', l: T('المجموعة (اختياري' + (D.groups.length ? ': ' + D.groups.join('، ') : '') + ')', 'Group (optional' + (D.groups.length ? ': ' + D.groups.join(', ') : '') + ')'), v: b.group }]; }
+ACT.bmAdd = async function () {
+  var v = await ask(T('إضافة موقع', 'Add site'), bmFields({ title: '', url: '', icon: '', group: BMG })); if (!v) return;
+  var r = resolveInput(v.url); if (!r || r.search) { toast(T('رابط غير صالح', 'Invalid URL'), 'err'); return; }
+  addBm(v.title || hostOf(r.url), r.url, v.icon, v.group);
+};
+function addBm(title, url, icon, group) {
+  group = (group || '').trim(); if (group && D.groups.indexOf(group) < 0) { D.groups.push(group); saveD('groups'); }
+  D.bookmarks.push({ id: uid(), title: title, url: url, icon: (icon || '').trim().slice(0, 2), group: group }); saveD('bookmarks'); render(); toast(T('⭐ أُضيف إلى المفضلة', '⭐ Bookmarked'), 'ok');
+}
+ACT.bmEdit = async function (id) {
+  var b = D.bookmarks.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+  var v = await ask(T('تعديل الموقع', 'Edit site'), bmFields(b)); if (!v) return;
+  var r = resolveInput(v.url); if (!r || r.search) { toast(T('رابط غير صالح', 'Invalid URL'), 'err'); return; }
+  b.title = v.title || b.title; b.url = r.url; b.icon = (v.icon || '').trim().slice(0, 2); b.group = (v.group || '').trim();
+  if (b.group && D.groups.indexOf(b.group) < 0) { D.groups.push(b.group); saveD('groups'); }
+  saveD('bookmarks'); render();
+};
+ACT.bmDel = async function (id) { if (await confirmBox(T('حذف هذا الموقع من المفضلة؟', 'Delete this bookmark?'))) { D.bookmarks = D.bookmarks.filter(function (x) { return x.id !== id; }); saveD('bookmarks'); render(); } };
+function bmMove(id, d) { var i = D.bookmarks.findIndex(function (x) { return x.id === id; }), j = i + d; if (i < 0 || j < 0 || j >= D.bookmarks.length) return; var x = D.bookmarks.splice(i, 1)[0]; D.bookmarks.splice(j, 0, x); saveD('bookmarks'); render(); }
+ACT.bmUp = function (id) { bmMove(id, -1); }; ACT.bmDown = function (id) { bmMove(id, 1); };
+ACT.grpAdd = async function () { var v = await ask(T('مجموعة جديدة', 'New group'), [{ k: 'n', l: T('اسم المجموعة', 'Group name') }]); if (v && v.n.trim() && D.groups.indexOf(v.n.trim()) < 0) { D.groups.push(v.n.trim()); saveD('groups'); render(); } };
+ACT.grpDel = async function () { if (!BMG || !(await confirmBox(T('حذف المجموعة؟ ستبقى المواقع بدون مجموعة.', 'Delete group? Sites will be kept ungrouped.')))) return; D.groups = D.groups.filter(function (g) { return g !== BMG; }); D.bookmarks.forEach(function (b) { if (b.group === BMG) b.group = ''; }); BMG = ''; saveD('groups'); saveD('bookmarks'); render(); };
+
+/* ---- browser chrome actions ---- */
+ACT.back = function () { var t = curTab(); if (!tabBack(t)) { go('home'); } };
+ACT.fwd = function () { tabFwd(curTab()); };
+ACT.reload = function () { var t = curTab(); if (t.loading) stopTab(t); else loadTab(t, { force: true }); };
+ACT.forceReload = function () { loadTab(curTab(), { force: true }); };
+ACT.directMode = function () { var t = curTab(); t.mode = 'direct'; t.err = null; loadTab(t); };
+ACT.openExt = function () { openExternal(curTab().url); };
+
+/* ========= menus, settings, features ========= */
+function menuGrid(items) {
+  return '<div class="menu">' + items.map(function (i) { return '<button data-a="' + i[2] + '"' + (i[3] ? ' data-v="' + i[3] + '"' : '') + (i[4] ? ' disabled' : '') + '><span class="e">' + i[0] + '</span>' + i[1] + '</button>'; }).join('') + '</div>';
+}
+ACT.tools = function () {
+  openSheet('<div class="sh-h"><h2>' + T('الأدوات', 'Tools') + '</h2><button class="ib" data-a="closeSheet">✕</button></div>' + menuGrid([
+    ['🕘', T('السجل', 'History'), 'history'], ['📚', T('الصفحات المحفوظة', 'Saved pages'), 'saved'], ['⚙️', T('الإعدادات', 'Settings'), 'settings'],
+    ['🛡', T('الخصوصية', 'Privacy'), 'privacy'], ['🔔', T('الإشعارات', 'Notifications'), 'notifs'], ['🤖', T('المساعد الذكي', 'AI assistant'), 'ai'],
+    ['🕶', T('تبويب خاص', 'Private tab'), 'tabNewPrivate'], ['↩', T('استعادة تبويب', 'Restore tab'), 'restoreClosed'], ['🔗', T('روابط متعددة', 'Multiple links'), 'multiOpen'],
+    ['📷', T('بحث بالصور', 'Image search'), 'imgSearch'], ['⬆', T('التحديثات', 'Updates'), 'update'], ['ℹ️', T('عن التطبيق', 'About'), 'about']
+  ]));
+};
+ACT.pageMenu = function () {
+  var t = curTab(), host = hostOf(t.url), bm = isBm(t.url), prot = S.blockExceptions.indexOf(host) < 0, sav = S.saverExceptions.indexOf(host) < 0;
+  var md = (t.modeOv || S.mode);
+  openSheet('<div class="sh-h"><h2>' + esc(host) + '</h2><button class="ib" data-a="closeSheet">✕</button></div>' +
+    '<div class="scroll">' + [['fast', '⚡ FAST'], ['extreme', '🚀 EXTREME'], ['saver', '💾 SAVER']].map(function (x) { return '<button class="chip ' + (md === x[0] ? 'on' : '') + '" data-a="pmMode" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + menuGrid([
+      [bm ? '⭐' : '☆', bm ? T('إزالة من المفضلة', 'Remove bookmark') : T('إضافة للمفضلة', 'Bookmark'), 'pmBm'], ['💾', T('حفظ الصفحة', 'Save page'), 'pmSave'], ['📖', T('وضع القراءة', 'Reader mode'), 'reader'],
+      ['🌐', T('ترجمة', 'Translate'), 'translate'], ['🤖', T('المساعد الذكي', 'AI assistant'), 'ai'], ['📤', T('مشاركة', 'Share'), 'pmShare'],
+      ['📋', T('نسخ الرابط', 'Copy link'), 'pmCopy'], ['➕', T('تبويب جديد', 'New tab'), 'tabNew'], ['↗', T('فتح خارجيًا', 'Open externally'), 'openExt'],
+      ['🛡', prot ? T('تعطيل الحماية للموقع', 'Disable protection here') : T('تفعيل الحماية للموقع', 'Enable protection here'), 'pmProt'], ['💾', sav ? T('استثناء من التوفير', 'Exempt from Saver') : T('إلغاء الاستثناء', 'Remove exemption'), 'pmSaver'],
+      [t.mode === 'direct' ? '🧩' : '🌐', t.mode === 'direct' ? T('وضع المعالجة', 'Processed mode') : T('الوضع المباشر', 'Direct mode'), 'pmDirect'],
+      ['📜', t.noScripts ? T('تشغيل سكربتات الصفحة', 'Enable page scripts') : T('إيقاف سكربتات الصفحة', 'Disable page scripts'), 'pmScripts'], ['🔄', T('تحميل كامل', 'Full reload'), 'pmFull'],
+      ['🔒', T('معلومات الاتصال', 'Connection info'), 'pmConn'], ['✖', T('إغلاق التبويب', 'Close tab'), 'pmClose'], ['🧰', T('الأدوات', 'Tools'), 'toolsFromPage']
+    ]));
+};
+function pmDo(f) { return function (v) { closeSheet(); f(v); }; }
+ACT.pmMode = pmDo(function (v) { var t = curTab(); t.modeOv = v; reprocess(t); toast(T('الوضع لهذا التبويب: ', 'Tab mode: ') + v.toUpperCase()); });
+ACT.pmBm = pmDo(function () { var t = curTab(); if (isBm(t.url)) { D.bookmarks = D.bookmarks.filter(function (b) { return b.url !== t.url; }); saveD('bookmarks'); toast(T('أُزيل من المفضلة', 'Removed'), ''); } else addBm(t.title || hostOf(t.url), t.url, '', ''); });
+ACT.pmSave = pmDo(function () { savePage(curTab()); });
+ACT.pmShare = pmDo(function () { var t = curTab(); shareLink(t.url, t.title); });
+ACT.pmCopy = pmDo(function () { copyText(curTab().url); });
+ACT.pmProt = pmDo(function () { var t = curTab(), h = hostOf(t.url), i = S.blockExceptions.indexOf(h); if (i < 0) S.blockExceptions.push(h); else S.blockExceptions.splice(i, 1); saveS(); reprocess(t); toast(i < 0 ? T('عُطّلت الحماية لهذا الموقع', 'Protection disabled for this site') : T('فُعّلت الحماية', 'Protection enabled'), 'ok'); });
+ACT.pmSaver = pmDo(function () { var t = curTab(), h = hostOf(t.url), i = S.saverExceptions.indexOf(h); if (i < 0) S.saverExceptions.push(h); else S.saverExceptions.splice(i, 1); saveS(); reprocess(t); toast(T('تم تحديث استثناء توفير البيانات', 'Data Saver exemption updated'), 'ok'); });
+ACT.pmDirect = pmDo(function () { var t = curTab(); t.mode = t.mode === 'direct' ? 'render' : 'direct'; t.err = null; t.note = ''; loadTab(t, { hist: true }); });
+ACT.pmScripts = pmDo(function () { var t = curTab(); t.noScripts = !t.noScripts; t.mode = 'render'; if (t.raw) reprocess(t); else loadTab(t, { force: true }); toast(t.noScripts ? T('أُوقفت سكربتات الصفحة', 'Page scripts off') : T('عُطّل الإيقاف', 'Page scripts on'), 'ok'); });
+ACT.pmFull = pmDo(function () { var t = curTab(); t.modeOv = 'fast'; loadTab(t, { force: true }); });
+ACT.pmClose = pmDo(function () { closeTab(activeId); });
+ACT.toolsFromPage = function () { closeSheet(); ACT.tools(); };
+ACT.pmConn = pmDo(function () {
+  var t = curTab(), u; try { u = new URL(t.url); } catch (e) { return; }
+  openSheet('<div class="sh-h"><h2>🔒 ' + T('معلومات الاتصال', 'Connection info') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="li"><div class="tx"><b class="lt">' + esc(u.host) + '</b><span>' + (u.protocol === 'https:' ? '✅ HTTPS — ' + T('اتصال مشفّر', 'encrypted') : '⚠ HTTP — ' + T('اتصال غير مشفّر، لا تُدخل كلمات مرور', 'unencrypted; do not enter passwords')) + '</span></div></div><p class="muted">' + T('يتحقق التطبيق من شهادة الموقع تلقائيًا ويوقف التحميل إذا كانت غير صالحة ولا يتيح تجاوز التحذير. تفاصيل الشهادة نفسها (الجهة المصدِّرة وتاريخ الانتهاء) غير متاحة في هذا الإصدار.', 'The app verifies site certificates automatically and stops loading if invalid, with no bypass. Certificate details (issuer, expiry) are not available in this version.') + '</p>');
+});
+
+/* ---- history ---- */
+ACT.history = function () {
+  var sh = openSheet('<div class="sh-h"><h2>🕘 ' + T('السجل', 'History') + '</h2><div class="row"><button class="btn sm dng" data-a="histClear">' + T('مسح الكل', 'Clear all') + '</button><button class="ib" data-a="closeSheet">✕</button></div></div><input class="fld" id="hq" placeholder="' + T('بحث في السجل', 'Search history') + '"><div id="hlist"></div>', true);
+  renderHist('');
+};
+function renderHist(q) {
+  var b = $('#hlist'); if (!b) return; q = q.toLowerCase();
+  var l = D.history.filter(function (h) { return !q || (h.url + h.title).toLowerCase().indexOf(q) >= 0; }).slice(0, 150);
+  b.innerHTML = l.length ? l.map(function (h) { return '<div class="li"><button class="tx" style="text-align:start" data-a="histOpen" data-v="' + esc(h.url) + '"><b>' + esc(h.title) + '</b><span class="lt">' + esc(h.url) + ' · ' + fmtD(h.t) + '</span></button><button class="ib" data-a="histDel" data-v="' + esc(h.url) + '">✕</button></div>'; }).join('') : '<div class="empty"><span class="e">🕘</span>' + T('السجل فارغ', 'History is empty') + '</div>';
+}
+ACT.histOpen = function (v) { closeAllSheets(); doSearch(v); };
+ACT.histDel = function (v) { D.history = D.history.filter(function (h) { return h.url !== v; }); saveD('history'); renderHist(($('#hq') || {}).value || ''); };
+ACT.histClear = async function () { if (await confirmBox(T('مسح كل سجل التصفح؟', 'Clear all browsing history?'))) { D.history = []; saveD('history'); renderHist(''); toast(T('تم مسح السجل', 'History cleared'), 'ok'); } };
+
+/* ---- saved pages ---- */
+ACT.saved = function () {
+  openSheet('<div class="sh-h"><h2>📚 ' + T('الصفحات المحفوظة', 'Saved pages') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><input class="fld" id="sq" placeholder="' + T('بحث داخل الصفحات المحفوظة', 'Search inside saved pages') + '"><div id="slist" class="muted">...</div>', true);
+  renderSaved('');
+};
+async function renderSaved(q) {
+  var b = $('#slist'); if (!b) return; q = q.toLowerCase();
+  var all = []; try { all = await idb('pages', 'all'); } catch (e) { b.textContent = T('التخزين غير متاح', 'Storage unavailable'); return; }
+  all.sort(function (a, c) { return c.t - a.t; });
+  var tot = all.reduce(function (s, p) { return s + p.size; }, 0);
+  var l = all.filter(function (p) { return !q || (p.title + ' ' + p.url + ' ' + p.folder + ' ' + p.text).toLowerCase().indexOf(q) >= 0; });
+  b = $('#slist'); if (!b) return;
+  b.innerHTML = '<div class="muted" style="margin-bottom:8px">' + T('المساحة المستخدمة: ', 'Storage used: ') + fmtB(tot) + ' · ' + all.length + '</div><div class="banner" style="border-radius:10px;margin-bottom:8px">' + T('الصفحات التفاعلية المعتمدة على خدمات خارجية قد لا تعمل بالكامل دون اتصال.', 'Interactive pages depending on external services may not fully work offline.') + '</div>' +
+    (l.length ? l.map(function (p) { return '<div class="li"><button class="tx" style="text-align:start" data-a="savedOpen" data-v="' + p.id + '"><b>' + esc(p.title) + '</b><span>' + (p.folder ? '📁 ' + esc(p.folder) + ' · ' : '') + fmtD(p.t) + ' · ' + fmtB(p.size) + '</span></button><button class="ib" data-a="savedRen" data-v="' + p.id + '">✏️</button><button class="ib" data-a="savedFolder" data-v="' + p.id + '">📁</button><button class="ib" data-a="savedDel" data-v="' + p.id + '">🗑</button></div>'; }).join('') : '<div class="empty"><span class="e">📚</span>' + T('لا توجد صفحات محفوظة. استخدم «حفظ الصفحة» من قائمة الصفحة.', 'No saved pages. Use “Save page” in the page menu.') + '</div>');
+}
+ACT.savedOpen = function (v) { openSaved(v); };
+ACT.savedDel = async function (v) { if (await confirmBox(T('حذف هذه الصفحة المحفوظة؟', 'Delete this saved page?'))) { await idb('pages', 'del', v); renderSaved(($('#sq') || {}).value || ''); } };
+ACT.savedRen = async function (v) { var p = await idb('pages', 'get', v); var r = await ask(T('إعادة تسمية', 'Rename'), [{ k: 'n', l: T('الاسم', 'Name'), v: p.title }]); if (r && r.n.trim()) { p.title = r.n.trim(); await idb('pages', 'put', p); renderSaved(($('#sq') || {}).value || ''); } };
+ACT.savedFolder = async function (v) { var p = await idb('pages', 'get', v); var r = await ask(T('نقل إلى مجلد', 'Move to folder'), [{ k: 'f', l: T('اسم المجلد (فارغ = بدون)', 'Folder name (empty = none)'), v: p.folder }]); if (r) { p.folder = r.f.trim(); await idb('pages', 'put', p); renderSaved(($('#sq') || {}).value || ''); } };
+
+/* ---- notifications / about / update ---- */
+ACT.notifs = function () {
+  openSheet('<div class="sh-h"><h2>🔔 ' + T('الإشعارات', 'Notifications') + '</h2><div class="row"><button class="btn sm alt" data-a="notifClear">' + T('مسح', 'Clear') + '</button><button class="ib" data-a="closeSheet">✕</button></div></div><div class="muted" style="margin-bottom:8px">' + T('تظهر التنبيهات داخل التطبيق فقط (إشعارات النظام تتطلب إضافة غير مضمّنة).', 'Alerts appear inside the app only (system notifications need a plugin not included).') + '</div>' +
+    (D.notifs.length ? D.notifs.map(function (n) { return '<div class="li"><div class="tx"><b style="white-space:normal">' + esc(n.msg) + '</b><span>' + fmtD(n.t) + ' · ' + esc(n.type) + '</span></div></div>'; }).join('') : '<div class="empty"><span class="e">🔔</span>' + T('لا توجد إشعارات', 'No notifications') + '</div>'));
+};
+ACT.notifClear = function () { D.notifs = []; saveD('notifs'); closeSheet(); };
+ACT.about = function () {
+  var d = ($('#desc') || {}).textContent || '';
+  openSheet('<div class="sh-h"><h2>ℹ️ ' + T('عن التطبيق', 'About') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="logo">' + LOGO + '<span>FLASH Browser</span></div><div class="tag">THE WEB. AT LIGHT SPEED.</div>' +
+    '<div class="muted" style="text-align:center">' + T('الإصدار ', 'Version ') + '1.0 · build ' + esc(/^\d+$/.test(BUILD) ? BUILD : 'dev') + '</div><div class="row" style="justify-content:center;margin:12px 0;flex-wrap:wrap"><button class="btn sm" data-a="update">⬆ ' + T('التحقق من التحديث', 'Check for updates') + '</button><button class="btn sm alt" data-a="policy">' + T('سياسة الخصوصية', 'Privacy policy') + '</button><button class="btn sm alt" data-a="terms">' + T('شروط الاستخدام', 'Terms of use') + '</button></div>' +
+    '<div class="card"><b>' + T('تنبيه: ', 'Note: ') + '</b><span class="muted">' + T('المزايا المستقبلية (المزامنة، VPN، الإضافات…) غير متوفرة بعد.', 'Future features (sync, VPN, extensions…) are not available yet.') + '</span></div>' +
+    '<details class="card"><summary>' + T('الوصف الكامل', 'Full description') + '</summary><pre class="pre">' + esc(d) + '</pre></details>');
+};
+ACT.policy = function () { openSheet('<div class="sh-h"><h2>' + T('سياسة الخصوصية', 'Privacy policy') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><pre class="pre">' + esc(T('يخزّن FLASH Browser الإعدادات والمفضلة والسجل والصفحات المحفوظة محليًا على جهازك فقط، ولا يرسلها إلى أي خادم تابع لنا.\nعند فتح موقع أو بحث يُرسل الطلب إلى ذلك الموقع/محرك البحث وتسري سياساته.\nاقتراحات البحث (اختيارية) ترسل ما تكتبه إلى Google Suggest، ويمكن إيقافها من الإعدادات.\nالمساعد الذكي لا يرسل شيئًا إلا إذا أدخلت واجهة API بنفسك ووافقت عند كل استخدام.\nالبحث بالصور يرفع الصورة إلى خدمة خارجية فقط بعد موافقتك.\nالتصفح الخاص لا يجعلك مجهول الهوية أمام المواقع أو مزود الإنترنت.', 'FLASH Browser stores settings, bookmarks, history and saved pages locally on your device only and sends none of it to any server of ours.\nOpening a site or searching sends the request to that site/search engine, under its own policy.\nSearch suggestions (optional) send what you type to Google Suggest; you can disable them in Settings.\nThe AI assistant sends nothing unless you enter your own API and approve each use.\nImage search uploads the image to an external service only after your consent.\nPrivate browsing does not make you anonymous to sites or your ISP.')) + '</pre>'); };
+ACT.terms = function () { openSheet('<div class="sh-h"><h2>' + T('شروط الاستخدام', 'Terms of use') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><pre class="pre">' + esc(T('يُقدَّم التطبيق «كما هو» دون ضمان لسرعة معينة أو لتوافق كل المواقع. أنت مسؤول عن المحتوى الذي تزوره وتنزّله والتزامك بحقوق النشر وسياسات المواقع. يحترم التطبيق قيود أمان الويب ولا يتجاوز تحذيرات الشهادات.', 'The app is provided “as is” with no guarantee of speed or compatibility with every site. You are responsible for content you visit/download and for respecting copyright and site policies. The app respects web security restrictions and never bypasses certificate warnings.')) + '</pre>'); };
+async function checkUpdate(silent) {
+  try {
+    var r = await http('https://api.github.com/repos/' + REPO + '/releases/latest', { timeout: 10000, headers: { 'Accept': 'application/vnd.github+json' } });
+    var j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+    if (r.status >= 400 || !j || !j.tag_name) throw new Error(r.status === 404 ? T('لا توجد إصدارات منشورة بعد', 'No releases published yet') : 'HTTP ' + r.status);
+    var n = +(/(\d+)/.exec(j.tag_name) || [])[1], cur = /^\d+$/.test(BUILD) ? +BUILD : null;
+    if (cur == null) { if (!silent) toast(T('نسخة تطوير — آخر إصدار منشور: ', 'Dev build — latest release: ') + j.tag_name); return; }
+    if (n > cur) notify('update', T('يتوفر تحديث: ', 'Update available: ') + j.tag_name + ' (' + T('حاليًا ', 'current ') + cur + ')', 'ok');
+    else if (!silent) toast(T('لديك أحدث إصدار', 'You are up to date'), 'ok');
+    LS.set('flash.upd', Date.now());
+  } catch (e) { if (!silent) toast(T('تعذّر التحقق من التحديث: ', 'Update check failed: ') + (e && e.message || e), 'err'); }
+}
+ACT.update = function () { checkUpdate(false); };
+
+/* ---- privacy ---- */
+ACT.privacy = async function () {
+  var perms = '';
+  for (var p of ['camera', 'microphone', 'geolocation']) {
+    var st = '—'; try { st = (await navigator.permissions.query({ name: p })).state; } catch (e) { }
+    perms += '<div class="set"><span>' + p + '</span><span class="pill">' + st + '</span></div>';
+  }
+  var cs = await cacheSize();
+  openSheet('<div class="sh-h"><h2>🛡 ' + T('الخصوصية والأمان', 'Privacy & security') + '</h2><button class="ib" data-a="closeSheet">✕</button></div>' +
+    '<div class="card"><h3>' + T('حذف البيانات', 'Delete data') + '</h3><div class="row" style="flex-wrap:wrap"><button class="btn sm alt" data-a="histClear2">' + T('سجل التصفح', 'History') + '</button><button class="btn sm alt" data-a="clearSearches2">' + T('سجل البحث', 'Searches') + '</button><button class="btn sm alt" data-a="clearCache">' + T('الملفات المؤقتة', 'Cache') + ' (' + cs.n + ' · ' + fmtB(cs.b) + ')</button><button class="btn sm alt" data-a="clearVisits">' + T('الأكثر زيارة', 'Top sites') + '</button><button class="btn sm dng" data-a="clearAll">' + T('حذف الكل', 'Delete all') + '</button></div></div>' +
+    '<div class="card"><h3>' + T('أذونات الجهاز (الحالة)', 'Device permissions (status)') + '</h3>' + perms + '<div class="muted">' + T('تُطلب الأذونات فقط عند الاستخدام، ولتغييرها استخدم إعدادات أندرويد ← التطبيقات.', 'Permissions are requested only on use; change them in Android Settings → Apps.') + '</div></div>' +
+    '<div class="card"><h3>🍪 ' + T('ملفات تعريف الارتباط', 'Cookies') + '</h3><div class="muted">' + T('وضع المعالجة لا يحفظ ملفات تعريف ارتباط للمواقع إطلاقًا. الوضع المباشر والمتصفح الخارجي يديرانها عبر نظام أندرويد.', 'Processed mode never stores site cookies. Direct mode and the external browser manage them via Android.') + '</div></div>' +
+    '<div class="card"><h3>' + T('استثناءات الحماية', 'Protection exceptions') + '</h3>' + (S.blockExceptions.length ? S.blockExceptions.map(function (h) { return '<div class="li"><div class="tx"><b class="lt">' + esc(h) + '</b></div><button class="ib" data-a="exDel" data-v="' + esc(h) + '">✕</button></div>'; }).join('') : '<div class="muted">' + T('لا توجد', 'None') + '</div>') + '</div>');
+};
+ACT.histClear2 = function () { D.history = []; saveD('history'); toast(T('تم مسح السجل', 'History cleared'), 'ok'); };
+ACT.clearSearches2 = function () { D.searches = []; saveD('searches'); toast(T('تم مسح سجل البحث', 'Searches cleared'), 'ok'); };
+ACT.clearCache = async function () { try { await idb('cache', 'clear'); } catch (e) { } toast(T('تم مسح الملفات المؤقتة', 'Cache cleared'), 'ok'); };
+ACT.clearVisits = function () { D.visits = {}; saveD('visits'); toast(T('تم مسح المواقع الأكثر زيارة', 'Top sites cleared'), 'ok'); };
+ACT.clearAll = async function () { if (!(await confirmBox(T('حذف السجل وسجل البحث والملفات المؤقتة والأكثر زيارة؟', 'Delete history, searches, cache and top sites?')))) return; D.history = []; D.searches = []; D.visits = {}; closedTabs = []; saveD('history'); saveD('searches'); saveD('visits'); try { await idb('cache', 'clear'); } catch (e) { } render(); toast(T('تم حذف بيانات التصفح', 'Browsing data deleted'), 'ok'); };
+ACT.exDel = function (v) { S.blockExceptions = S.blockExceptions.filter(function (h) { return h !== v; }); saveS(); closeSheet(); ACT.privacy(); };
+
+/* ---- settings ---- */
+var SETSH = null;
+function sw(k, v) { return '<label class="sw"><input type="checkbox" data-s="' + k + '"' + (v ? ' checked' : '') + '><i></i></label>'; }
+function sel(k, opts, v, num) { return '<select data-s="' + k + '"' + (num ? ' data-n="1"' : '') + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+function srow(l, d, c) { return '<div class="set"><div>' + l + (d ? '<small>' + d + '</small>' : '') + '</div>' + c + '</div>'; }
+function settingsHtml() {
+  var en = ENGINES().map(function (e) { return [e.id, e.n]; });
+  var N = S.notif, h = '<div class="sh-h"><h2>⚙️ ' + T('الإعدادات', 'Settings') + '</h2><button class="ib" data-a="closeSheet">✕</button></div>';
+  h += '<div class="card"><h3>🔍 ' + T('البحث', 'Search') + '</h3>' + srow(T('محرك البحث الافتراضي', 'Default engine'), '', sel('engine', en, S.engine)) +
+    srow(T('اقتراحات البحث', 'Search suggestions'), T('ترسل ما تكتبه إلى Google Suggest', 'Sends typed text to Google Suggest'), sw('suggest', S.suggest)) +
+    srow(T('حفظ سجل البحث والتصفح', 'Save search & browsing history'), '', sw('saveHistory', S.saveHistory)) + srow(T('إظهار آخر عمليات البحث', 'Show recent searches'), '', sw('showRecent', S.showRecent)) + srow(T('البحث الصوتي', 'Voice search'), '', sw('voice', S.voice)) +
+    srow(T('محركات مخصصة', 'Custom engines'), (S.customEngines.map(function (c) { return esc(c.n); }).join('، ')) || '', '<div class="row"><button class="btn sm" data-a="engAdd">+</button>' + (S.customEngines.length ? '<button class="btn sm dng" data-a="engDel">🗑</button>' : '') + '</div>') + '</div>';
+  h += '<div class="card"><h3>⚡ ' + T('السرعة', 'Speed') + '</h3>' + srow(T('وضع التصفح الافتراضي', 'Default browsing mode'), '', sel('mode', [['fast', 'FAST'], ['extreme', 'EXTREME'], ['saver', 'DATA SAVER']], S.mode)) +
+    srow(T('التخزين المؤقت للصفحات', 'Page cache'), T('يحترم Cache-Control ويعيد التحقق بـ ETag', 'Honors Cache-Control, revalidates with ETag'), sw('cacheOn', S.cacheOn)) + srow(T('مدة التخزين الافتراضية (دقائق)', 'Default cache time (min)'), '', sel('cacheMin', [[5, 5], [10, 10], [30, 30], [60, 60]], S.cacheMin, 1)) +
+    srow(T('تهيئة الاتصال المسبقة', 'Preconnect hints'), T('preconnect لأهم المصادر الخارجية', 'preconnect to top third-party origins'), sw('preconnect', S.preconnect)) + srow(T('تشغيل سكربتات الصفحات', 'Run page scripts'), T('إيقافه يسرّع لكنه قد يكسر المواقع', 'Off is faster but may break sites'), sw('scripts', S.scripts)) +
+    srow(T('مسح التخزين المؤقت', 'Clear cache'), '', '<button class="btn sm alt" data-a="clearCache">' + T('مسح', 'Clear') + '</button>') + '</div>';
+  h += '<div class="card"><h3>🛡 ' + T('الخصوصية والحماية', 'Privacy & protection') + '</h3>' + srow(T('حجب الإعلانات', 'Block ads'), '', sw('adblock', S.adblock)) + srow(T('حجب المتعقبات', 'Block trackers'), '', sw('trackers', S.trackers)) +
+    srow(T('منع النوافذ المنبثقة', 'Block pop-ups'), '', sw('popupBlock', S.popupBlock)) + srow(T('المواقع الأكثر زيارة', 'Most visited sites'), T('إيقافه لا يسجّل زياراتٍ جديدة', 'Off stops recording visits'), sw('topSites', S.topSites)) + srow(T('استعادة التبويبات عند الفتح', 'Restore tabs on launch'), '', sw('restoreTabs', S.restoreTabs)) +
+    srow(T('السماح للمواقع بطلب الكاميرا', 'Allow sites to request camera'), '', sw('permCam', S.permCam)) + srow(T('السماح للمواقع بطلب الميكروفون', 'Allow sites to request microphone'), '', sw('permMic', S.permMic)) + srow(T('السماح للمواقع بطلب الموقع', 'Allow sites to request location'), '', sw('permGeo', S.permGeo)) +
+    srow(T('حذف البيانات والأذونات', 'Data & permissions'), '', '<button class="btn sm alt" data-a="privacy">' + T('فتح', 'Open') + '</button>') + '</div>';
+  h += '<div class="card"><h3>📋 ' + T('قوائم الحجب', 'Blocklists') + '</h3><div class="muted">' + T('مدمجة: ', 'Built-in: ') + (ADS.size + TRK.size) + ' · ' + T('مستوردة: ', 'Imported: ') + BL_EXT.size + '</div><input class="fld" data-s="listUrl" value="' + esc(S.listUrl) + '"><button class="btn sm" data-a="listUpd">⟳ ' + T('تحديث القائمة', 'Update list') + '</button><div class="muted" style="margin-top:6px">' + T('يحجب الوسوم الموجودة في HTML فقط، ولا يعترض الطلبات الديناميكية.', 'Blocks tags present in the HTML only; dynamic requests are not intercepted.') + '</div></div>';
+  h += '<div class="card"><h3>⬇ ' + T('التنزيلات', 'Downloads') + '</h3>' + srow(T('عدد التنزيلات المتزامنة', 'Concurrent downloads'), '', sel('maxDl', [[1, 1], [2, 2], [3, 3], [4, 4]], S.maxDl, 1)) + srow(T('التنزيل عبر Wi-Fi فقط', 'Wi-Fi only'), T('يعتمد على معلومات الشبكة إن توفرت', 'Depends on network info when available'), sw('wifiOnly', S.wifiOnly)) +
+    srow(T('مجلد التنزيلات', 'Download folder'), '', '<span class="pill lt">Documents/' + FOLDER + '</span>') + srow(T('إشعار اكتمال التنزيل', 'Download complete alerts'), '', sw('notif.download', N.download)) + srow(T('إشعار فشل التنزيل', 'Download failed alerts'), '', sw('notif.fail', N.fail)) + '</div>';
+  h += '<div class="card"><h3>🎨 ' + T('العرض', 'Display') + '</h3>' + srow(T('المظهر', 'Theme'), '', sel('theme', [['auto', T('تلقائي', 'Auto')], ['dark', T('داكن', 'Dark')], ['light', T('فاتح', 'Light')]], S.theme)) +
+    srow(T('حجم الخط', 'Font size'), '', sel('fontScale', [[90, '90%'], [100, '100%'], [110, '110%'], [125, '125%'], [140, '140%']], S.fontScale, 1)) + '</div>';
+  h += '<div class="card"><h3>📶 ' + T('الشبكة', 'Network') + '</h3>' + srow(T('عند اكتشاف شبكة ضعيفة', 'On weak network'), '', sel('weakAuto', [['suggest', T('اقتراح التوفير', 'Suggest Saver')], ['auto', T('تفعيل تلقائي', 'Auto-enable')], ['off', T('لا شيء', 'Nothing')]], S.weakAuto)) +
+    srow(T('منع التشغيل التلقائي للفيديو', 'Block video autoplay'), '', sw('noAutoVideo', S.noAutoVideo)) + srow(T('إعادة المحاولة عند الفشل', 'Retries on failure'), '', sel('retries', [[0, 0], [1, 1], [2, 2], [3, 3], [5, 5]], S.retries, 1)) +
+    '<div class="muted">' + T('الاستثناءات من التوفير: ', 'Saver exemptions: ') + (S.saverExceptions.join(', ') || T('لا يوجد', 'none')) + '</div></div>';
+  h += '<div class="card"><h3>🤖 ' + T('المساعد الذكي (اختياري)', 'AI assistant (optional)') + '</h3><div class="muted">' + T('واجهة متوافقة مع OpenAI (chat/completions). اتركها فارغة لاستخدام التلخيص المحلي.', 'OpenAI-compatible chat/completions API. Leave empty to use local summarization.') + '</div><label class="muted">Endpoint</label><input class="fld lt" data-s="aiEndpoint" value="' + esc(S.aiEndpoint) + '" placeholder="https://…/v1/chat/completions"><label class="muted">Model</label><input class="fld lt" data-s="aiModel" value="' + esc(S.aiModel) + '"><label class="muted">API key</label><input class="fld lt" type="password" data-s="aiKey" value="' + esc(S.aiKey) + '"></div>';
+  h += '<div class="card"><h3>🌍 ' + T('عام', 'General') + '</h3>' + srow(T('اللغة', 'Language'), '', sel('lang', [['ar', 'العربية'], ['en', 'English']], S.lang)) +
+    srow(T('إشعار الاتصال', 'Connection alerts'), '', sw('notif.conn', N.conn)) + srow(T('إشعار التخزين', 'Storage alerts'), '', sw('notif.storage', N.storage)) + srow(T('إشعار التحديثات', 'Update alerts'), '', sw('notif.update', N.update)) + srow(T('إشعار الأمان', 'Security alerts'), '', sw('notif.security', N.security)) +
+    srow(T('عن التطبيق والتحديثات', 'About & updates'), '', '<button class="btn sm alt" data-a="about">' + T('فتح', 'Open') + '</button>') + '</div>';
+  return h;
+}
+ACT.settings = function () { SETSH = openSheet(settingsHtml(), true); };
+function refreshSettings() { if (SETSH && SETSH.isConnected) { var st = SETSH.scrollTop; SETSH.innerHTML = settingsHtml(); SETSH.scrollTop = st; } }
+function setS(k, v) {
+  var p = k.split('.'); if (p.length === 2) S[p[0]][p[1]] = v; else S[k] = v;
+  saveS();
+  if (k === 'lang') { applyLang(); render(); refreshSettings(); }
+  if (k === 'theme' || k === 'fontScale') applyTheme();
+  if (k === 'mode' || k === 'engine' || k === 'showRecent' || k === 'topSites') render();
+  if (k === 'adblock' || k === 'trackers' || k === 'scripts') { var t = curTab(); if (t.raw) reprocess(t); }
+}
+document.addEventListener('change', function (e) {
+  var el = e.target, k = el.dataset && el.dataset.s; if (!k) return;
+  var v = el.type === 'checkbox' ? el.checked : el.value; if (el.dataset.n) v = +v; setS(k, v);
+});
+ACT.engAdd = async function () {
+  var v = await ask(T('محرك بحث مخصص', 'Custom search engine'), [{ k: 'n', l: T('الاسم', 'Name') }, { k: 'u', l: T('الرابط (استخدم %s مكان الكلمات)', 'URL (use %s for the query)'), ph: 'https://example.com/search?q=%s' }]);
+  if (!v) return; if (!v.n.trim() || !/^https?:\/\/.+%s/.test(v.u.trim())) { toast(T('الرابط يجب أن يبدأ بـ http(s) ويحتوي %s', 'URL must start with http(s) and contain %s'), 'err'); return; }
+  S.customEngines.push({ id: 'c' + uid(), n: v.n.trim(), u: v.u.trim() }); saveS(); refreshSettings();
+};
+ACT.engDel = function () { var c = S.customEngines.pop(); if (c && S.engine === c.id) S.engine = 'ddg'; saveS(); refreshSettings(); };
+ACT.listUpd = async function () { try { var n = await updateExtList(); toast(T('✅ تم تحديث القائمة: ', '✅ List updated: ') + n + T(' نطاق', ' domains'), 'ok'); refreshSettings(); } catch (e) { toast(T('❌ فشل تحديث القائمة: ', '❌ List update failed: ') + (e && e.message || e), 'err'); } };
+
+/* ---- reader mode ---- */
+function extractArticle(t) {
+  if (!t || !t.raw) return null;
+  var doc = new DOMParser().parseFromString(t.raw, 'text/html'), base = t.final || t.url;
+  $$('script,style,nav,footer,aside,form,noscript,iframe', doc).forEach(function (e) { e.remove(); });
+  var best = null, bs = 0;
+  $$('article,main,[role=main],#content,.content,.post,.article,.entry-content,body', doc).forEach(function (c) { var s = $$('p', c).reduce(function (a, p) { return a + p.textContent.trim().length; }, 0); if (s > bs) { bs = s; best = c; } });
+  if (!best || bs < 200) return null;
+  var blocks = [];
+  $$('h1,h2,h3,h4,p,li,blockquote,pre,img', best).forEach(function (n) {
+    var tag = n.tagName;
+    if (tag === 'IMG') { var s = n.getAttribute('data-fl-src') || n.getAttribute('src') || n.getAttribute('data-src'); var w = +n.getAttribute('width') || 100; if (s && !/^data:/.test(s) && w >= 80) blocks.push({ t: 'img', x: absU(s, base), alt: n.getAttribute('alt') || '' }); return; }
+    if (tag === 'P' && n.closest('blockquote,li')) return;
+    var x = n.textContent.replace(/\s+/g, ' ').trim(); if (!x) return;
+    blocks.push({ t: tag === 'LI' ? 'li' : tag === 'BLOCKQUOTE' ? 'q' : tag === 'PRE' ? 'pre' : tag.charAt(0) === 'H' ? 'h' : 'p', x: x, l: tag });
+  });
+  var h1 = best.querySelector('h1') || doc.querySelector('h1');
+  return { title: (h1 && h1.textContent.trim()) || doc.title || hostOf(base), blocks: blocks, text: blocks.filter(function (b) { return b.t !== 'img'; }).map(function (b) { return b.x; }).join('\n'), url: base };
+}
+var RD = { size: 18, font: 'serif', lh: 1.8, bg: 'auto' };
+function readerHtml(a) {
+  var body = a.blocks.map(function (b) {
+    if (b.t === 'img') return '<img loading="lazy" src="' + esc(b.x) + '" alt="' + esc(b.alt) + '">';
+    if (b.t === 'h') return '<' + b.l.toLowerCase() + '>' + esc(b.x) + '</' + b.l.toLowerCase() + '>';
+    if (b.t === 'li') return '<p>• ' + esc(b.x) + '</p>';
+    if (b.t === 'q') return '<blockquote>' + esc(b.x) + '</blockquote>';
+    if (b.t === 'pre') return '<pre>' + esc(b.x) + '</pre>';
+    return '<p>' + esc(b.x) + '</p>';
+  }).join('');
+  return '<h1>' + esc(a.title) + '</h1><div class="muted" style="margin-bottom:12px">' + T('المصدر: ', 'Source: ') + '<a class="lt" style="color:var(--ac)" href="' + esc(a.url) + '" data-a="open" data-v="' + esc(a.url) + '">' + esc(hostOf(a.url)) + '</a> · <span class="lt">' + esc(a.url) + '</span></div>' + body;
+}
+function rdStyle() {
+  var bgs = { auto: '', light: 'background:#fff;color:#111', sepia: 'background:#f4ecd8;color:#3b2f1e', dark: 'background:#000;color:#ddd' };
+  var el = $('#rdbox'); if (el) el.setAttribute('style', 'font-size:' + RD.size + 'px;line-height:' + RD.lh + ';font-family:' + (RD.font === 'serif' ? 'Georgia,"Noto Naskh Arabic",serif' : 'system-ui,sans-serif') + ';' + bgs[RD.bg]);
+}
+ACT.reader = function () {
+  var t = curTab(); closeAllSheets();
+  var a = extractArticle(t);
+  if (!a) { toast(T('هذه الصفحة غير مدعومة لوضع القراءة (لا يوجد مقال واضح)', 'This page is not supported by Reader mode (no clear article)'), 'err'); return; }
+  t._art = a;
+  var sh = openSheet('<div class="sh-h"><h2>📖 ' + T('وضع القراءة', 'Reader') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="scroll"><button class="chip" data-a="rdSz" data-v="-1">A−</button><button class="chip" data-a="rdSz" data-v="1">A+</button><button class="chip" data-a="rdFont">' + T('الخط', 'Font') + '</button><button class="chip" data-a="rdLh">' + T('التباعد', 'Spacing') + '</button><button class="chip" data-a="rdBg" data-v="auto">' + T('تلقائي', 'Auto') + '</button><button class="chip" data-a="rdBg" data-v="light">☀</button><button class="chip" data-a="rdBg" data-v="sepia">📜</button><button class="chip" data-a="rdBg" data-v="dark">🌙</button><button class="chip" data-a="rdSave">💾 ' + T('حفظ', 'Save') + '</button><button class="chip" data-a="rdShare">📤 ' + T('مشاركة', 'Share') + '</button></div><div id="rdbox" class="rd">' + readerHtml(a) + '</div>', true);
+  rdStyle();
+};
+ACT.rdSz = function (v) { RD.size = Math.max(12, Math.min(34, RD.size + 2 * (+v))); rdStyle(); };
+ACT.rdFont = function () { RD.font = RD.font === 'serif' ? 'sans' : 'serif'; rdStyle(); };
+ACT.rdLh = function () { RD.lh = RD.lh >= 2.2 ? 1.5 : RD.lh + 0.3; rdStyle(); };
+ACT.rdBg = function (v) { RD.bg = v; rdStyle(); };
+ACT.rdShare = function () { var a = curTab()._art; if (a) shareLink(a.url, a.title); };
+ACT.rdSave = async function () {
+  var a = curTab()._art; if (!a) return;
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(a.title) + '</title><style>body{font-family:Georgia,serif;line-height:1.8;max-width:720px;margin:auto;padding:12px}img{max-width:100%}</style></head><body dir="auto">' + readerHtml(a).replace(/data-a="open" data-v="[^"]*"/, '') + '</body></html>';
+  try { await idb('pages', 'put', { id: uid(), title: a.title, url: a.url, t: Date.now(), size: html.length, html: html, text: a.text.slice(0, 100000).toLowerCase(), folder: T('مقالات', 'Articles') }); toast(T('✅ حُفظ المقال في الصفحات المحفوظة', '✅ Article saved to Saved pages'), 'ok'); }
+  catch (e) { toast(T('❌ فشل حفظ المقال: ', '❌ Failed to save article: ') + (e && e.message || e), 'err'); }
+};
+
+/* ---- translation ---- */
+var TRL = [['ar', 'العربية'], ['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['de', 'Deutsch'], ['tr', 'Türkçe'], ['ru', 'Русский'], ['zh-CN', '中文'], ['pt', 'Português'], ['it', 'Italiano'], ['hi', 'हिन्दी'], ['fa', 'فارسی'], ['ur', 'اردو']];
+ACT.translate = function () {
+  var t = curTab(); closeAllSheets();
+  var det = t.lang ? (TRL.filter(function (x) { return x[0] === t.lang || x[0].split('-')[0] === t.lang; })[0] || [t.lang, t.lang])[1] : T('غير معروفة', 'unknown');
+  openSheet('<div class="sh-h"><h2>🌐 ' + T('ترجمة الصفحة', 'Translate page') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="muted">' + T('لغة الصفحة المكتشفة: ', 'Detected page language: ') + esc(det) + '</div><label class="muted">' + T('الترجمة إلى', 'Translate to') + '</label>' + sel('trLang', TRL, S.trLang) +
+    '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" data-a="trGo">' + T('ترجمة', 'Translate') + '</button>' + (t.translated ? '<button class="btn alt" data-a="trBack">' + T('العودة للأصل', 'Back to original') + '</button>' : '') + '<button class="btn alt" data-a="trExt">' + T('فتح الترجمة خارجيًا', 'Open translation externally') + '</button></div><p class="muted">' + T('تعتمد الترجمة على خدمة Google Translate للمواقع (translate.goog) ويرسل الموقع عبر Google. قد لا تتوفر لبعض المواقع.', 'Uses Google Translate for websites (translate.goog); the page is loaded via Google. May be unavailable for some sites.') + '</p>');
+};
+function trUrl(u, lang) {
+  var x = new URL(u), h = x.hostname.replace(/-/g, '--').replace(/\./g, '-') + '.translate.goog';
+  var q = x.search + (x.search ? '&' : '?') + '_x_tr_sl=auto&_x_tr_tl=' + lang + '&_x_tr_hl=' + lang + '&_x_tr_pto=wapp';
+  return 'https://' + h + x.pathname + q + x.hash;
+}
+ACT.trGo = function () {
+  var t = curTab(), lang = ($('[data-s=trLang]') || {}).value || S.trLang; S.trLang = lang; saveS(); closeSheet();
+  try { if (!/^https?:/.test(t.url)) throw new Error('url'); if (!t.translated) t.origUrl = t.url; t.translated = true; t.mode = 'direct'; t.note = T('إذا لم تظهر الترجمة فالخدمة غير متاحة لهذا الموقع — جرّب «فتح خارجيًا».', 'If no translation appears the service is unavailable for this site — try Open externally.'); nav(t, trUrl(t.origUrl, lang)); }
+  catch (e) { toast(T('تعذّرت الترجمة: عنوان الصفحة غير صالح', 'Translation failed: invalid page address'), 'err'); }
+};
+ACT.trBack = function () { var t = curTab(); closeSheet(); t.translated = false; t.mode = 'render'; t.note = ''; nav(t, t.origUrl || t.url); };
+ACT.trExt = function () { var t = curTab(), lang = ($('[data-s=trLang]') || {}).value || S.trLang; closeSheet(); try { openExternal(trUrl(t.origUrl || t.url, lang)); } catch (e) { toast(T('تعذّرت الترجمة', 'Translation failed'), 'err'); } };
+
+/* ---- AI assistant ---- */
+var STOP = new Set('the and for are but not you all can had her was one our out has have this that with from they will would there their what about which when your said each she how than them these some into only other then more also could very just like over such here been were being while where those after before between through في من على إلى عن هذا هذه ذلك التي الذي كان كانت أن إن ما لا هو هي كل قد مع بعد قبل بين حتى أو ثم لكن هناك'.split(' '));
+function summarize(text, n) {
+  var sents = text.replace(/\n+/g, ' ').split(/(?<=[.!?؟۔])\s+/).filter(function (s) { return s.length > 30 && s.length < 450; });
+  if (sents.length <= n) return sents;
+  var f = {}; (text.toLowerCase().match(/[\p{L}]{3,}/gu) || []).forEach(function (w) { if (!STOP.has(w)) f[w] = (f[w] || 0) + 1; });
+  var sc = sents.map(function (s, i) { var ws = (s.toLowerCase().match(/[\p{L}]{3,}/gu) || []); var v = ws.reduce(function (a, w) { return a + (f[w] || 0); }, 0) / Math.sqrt(ws.length || 1); return { i: i, s: s, v: v }; });
+  return sc.sort(function (a, b) { return b.v - a.v; }).slice(0, n).sort(function (a, b) { return a.i - b.i; }).map(function (x) { return x.s; });
+}
+ACT.ai = function () {
+  var t = curTab(); closeAllSheets();
+  var ts = tabs.filter(function (x) { return x.raw && !x.private; });
+  openSheet('<div class="sh-h"><h2>🤖 ' + T('المساعد الذكي', 'AI assistant') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="muted">' + (S.aiEndpoint ? T('واجهة API مفعّلة: يُرسل نص الصفحة إلى ', 'API enabled: page text is sent to ') + esc(hostOf(S.aiEndpoint)) : T('بدون API: تلخيص محلي على الجهاز (لا يُرسل شيء). الشرح يتطلب API من الإعدادات.', 'No API: local on-device summary (nothing is sent). Explain needs an API in Settings.')) + '</div>' +
+    '<div class="scroll" style="margin-top:8px"><button class="chip" data-a="aiRun" data-v="sum">' + T('تلخيص الصفحة', 'Summarize page') + '</button><button class="chip" data-a="aiRun" data-v="pts">' + T('النقاط المهمة', 'Key points') + '</button><button class="chip" data-a="aiRun" data-v="exp">' + T('شرح المحتوى', 'Explain') + '</button><button class="chip" data-a="aiRun" data-v="rel">' + T('أسئلة مرتبطة', 'Related questions') + '</button><button class="chip" data-a="aiRun" data-v="multi">' + T('ملخص التبويبات (' + ts.length + ')', 'Summarize tabs (' + ts.length + ')') + '</button></div><div id="aiout" class="card muted">' + T('اختر مهمة. المصدر: ', 'Pick a task. Source: ') + esc(t.title || hostOf(t.url) || '—') + '</div>');
+};
+async function aiApi(prompt) {
+  var r = await http(S.aiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.aiKey }, json: { model: S.aiModel, messages: [{ role: 'system', content: 'Answer in the same language as the user content. Be concise and structured.' }, { role: 'user', content: prompt }] }, timeout: 60000 });
+  var j = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+  if (r.status >= 400) throw new Error('HTTP ' + r.status + ' ' + ((j && j.error && j.error.message) || ''));
+  return j.choices[0].message.content;
+}
+ACT.aiRun = async function (kind) {
+  var out = $('#aiout'), t = curTab(); if (!out) return;
+  var srcs = kind === 'multi' ? tabs.filter(function (x) { return x.raw && !x.private; }) : [t];
+  var arts = srcs.map(function (x) { var a = extractArticle(x); return a ? { a: a, t: x } : null; }).filter(Boolean);
+  if (!arts.length) { out.textContent = T('لا يوجد محتوى نصي كافٍ في الصفحة (افتح مقالًا أولًا).', 'Not enough text content (open an article first).'); return; }
+  var srcHtml = '<div class="muted" style="margin-top:10px">' + T('المصادر:', 'Sources:') + '</div>' + arts.map(function (x) { return '<div class="li"><div class="tx"><button style="text-align:start" data-a="open" data-v="' + esc(x.a.url) + '"><b>' + esc(x.a.title) + '</b><span class="lt">' + esc(x.a.url) + '</span></button></div></div>'; }).join('');
+  try {
+    if (kind === 'rel') {
+      var ti = arts[0].a.title; out.innerHTML = '<ul>' + [T('ما هو ', 'What is ') + ti + '؟', T('ما أهم النقاط حول ', 'What are the key points about ') + ti + '؟', T('ما الفرق بين ', 'How does ') + ti + T(' والبدائل؟', ' compare to alternatives?'), T('أين أجد مصادر موثوقة عن ', 'Where can I find reliable sources about ') + ti + '؟'].map(function (q) { return '<li><button style="text-align:start" data-a="go" data-v="' + esc(q) + '">' + esc(q) + '</button></li>'; }).join('') + '</ul><div class="muted">' + T('أسئلة مقترحة من عنوان الصفحة (قوالب محلية).', 'Suggested from the page title (local templates).') + '</div>' + srcHtml; return;
+    }
+    if (S.aiEndpoint && S.aiModel) {
+      if (!(await confirmBox(T('سيُرسل نص الصفحة إلى ', 'Page text will be sent to ') + hostOf(S.aiEndpoint) + T('. المتابعة؟', '. Continue?'), T('إرسال', 'Send')))) return;
+      out.textContent = T('جارٍ المعالجة...', 'Working...');
+      var task = { sum: 'Summarize the content.', pts: 'List the key points as bullets.', exp: 'Explain the content simply.', multi: 'Summarize each source then give a combined summary, mention source titles.' }[kind];
+      var body = arts.map(function (x, i) { return '[' + (i + 1) + '] ' + x.a.title + ' (' + x.a.url + ')\n' + x.a.text.slice(0, 5000 / arts.length > 1500 ? 5000 / arts.length : 1500); }).join('\n\n');
+      var ans = await aiApi(task + '\n\n' + body);
+      out.innerHTML = '<pre class="pre">' + esc(ans) + '</pre>' + srcHtml; return;
+    }
+    if (kind === 'exp') { out.innerHTML = T('الشرح يتطلب خدمة ذكاء اصطناعي. أدخل Endpoint وModel والمفتاح من الإعدادات.', 'Explanation needs an AI service. Enter Endpoint, Model and key in Settings.') + '<br><button class="btn sm" data-a="settings" style="margin-top:8px">' + T('الإعدادات', 'Settings') + '</button>'; return; }
+    var res = arts.map(function (x) { var s = summarize(x.a.text, kind === 'pts' ? 8 : 5); return '<h3>' + esc(x.a.title) + '</h3>' + (kind === 'pts' ? '<ul>' + s.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p>' + esc(s.join(' ')) + '</p>'); }).join('');
+    out.innerHTML = '<div class="muted">' + T('تلخيص استخراجي محلي (يختار أهم الجمل من النص الأصلي).', 'Local extractive summary (picks the most important original sentences).') + '</div>' + res + srcHtml;
+  } catch (e) { out.innerHTML = '<span style="color:var(--err)">' + T('❌ فشل: ', '❌ Failed: ') + esc(e && e.message || e) + '</span>'; }
+};
+
+/* ---- image search ---- */
+ACT.imgSearch = function () {
+  closeAllSheets();
+  openSheet('<div class="sh-h"><h2>📷 ' + T('البحث بالصور', 'Image search') + '</h2><button class="ib" data-a="closeSheet">✕</button></div><div class="row" style="flex-wrap:wrap"><label class="btn alt">🖼 ' + T('من المعرض', 'Gallery') + '<input type="file" accept="image/*" hidden data-s2="img"></label><label class="btn alt">📸 ' + T('الكاميرا', 'Camera') + '<input type="file" accept="image/*" capture="environment" hidden data-s2="img"></label></div><div id="imgbox"></div><p class="muted">' + T('لن تُرفع أي صورة قبل موافقتك الصريحة. تُطلب صلاحية الكاميرا عند استخدامها فقط.', 'No image is uploaded without your explicit consent. Camera permission is requested only when used.') + '</p>');
+};
+var IMGF = null;
+document.addEventListener('change', function (e) {
+  var el = e.target; if (!el.dataset || el.dataset.s2 !== 'img' || !el.files || !el.files[0]) return;
+  IMGF = el.files[0]; var u = URL.createObjectURL(IMGF), b = $('#imgbox'); if (!b) return;
+  b.innerHTML = '<img class="pv-img" src="' + u + '"><label class="set"><span>' + T('أوافق على رفع هذه الصورة إلى خدمة البحث الخارجية (Google)', 'I agree to upload this image to the external search service (Google)') + '</span><span class="sw"><input type="checkbox" id="imgok"><i></i></span></label><div class="row" style="flex-wrap:wrap"><button class="btn" data-a="imgGo">🔍 ' + T('بحث عبر Google', 'Search via Google') + '</button><button class="btn alt" data-a="imgShare">📤 ' + T('مشاركة الصورة', 'Share image') + '</button></div><div class="muted" style="margin-top:8px">' + T('إن لم تظهر النتائج (قد تمنع Google العرض المضمّن) استخدم الأزرار التالية:', 'If results do not show (Google may block embedding) use:') + '</div><div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn sm alt" data-a="openUrl" data-v="https://lens.google.com/">Google Lens ↗</button><button class="btn sm alt" data-a="openUrl" data-v="https://www.bing.com/visualsearch">Bing Visual ↗</button><button class="btn sm alt" data-a="openUrl" data-v="https://yandex.com/images/">Yandex ↗</button></div>';
+});
+ACT.openUrl = function (v) { openExternal(v); };
+ACT.imgGo = function () {
+  var ok = $('#imgok'); if (!IMGF) return; if (!ok || !ok.checked) { toast(T('يجب الموافقة على رفع الصورة أولًا', 'You must consent to the upload first'), 'err'); return; }
+  closeAllSheets();
+  var t = curTab(); t.mode = 'direct'; t.stack = t.stack.slice(0, t.idx + 1); t.stack.push({ u: 'https://www.google.com/searchbyimage/upload', m: 'GET', b: '', title: T('بحث بالصور', 'Image search') }); t.idx = t.stack.length - 1;
+  t.url = 'https://www.google.com/searchbyimage/upload'; t.title = T('بحث بالصور', 'Image search'); t.token++; t.loading = true; t.err = null; t.note = ''; go('browser');
+  try {
+    var f = document.createElement('form'); f.method = 'POST'; f.enctype = 'multipart/form-data'; f.action = 'https://www.google.com/searchbyimage/upload'; f.target = 'fr'; f.style.display = 'none';
+    var i = document.createElement('input'); i.type = 'file'; i.name = 'encoded_image'; var dt = new DataTransfer(); dt.items.add(IMGF); i.files = dt.files; f.appendChild(i);
+    var fr = $('#fr'); fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms'); fr.removeAttribute('srcdoc'); fr.onload = function () { t.loading = false; chrome(); };
+    document.body.appendChild(f); f.submit(); setTimeout(function () { f.remove(); }, 3000);
+  } catch (e) { t.loading = false; toast(T('❌ تعذّر إرسال الصورة: ', '❌ Could not send image: ') + (e && e.message || e), 'err'); }
+};
+ACT.imgShare = async function () { if (!IMGF) return; try { await shareBlob(IMGF.name || 'image.jpg', IMGF); } catch (e) { toast(T('❌ فشلت المشاركة: ', '❌ Share failed: ') + (e && e.message || e), 'err'); } };
+
+/* ---- onboarding ---- */
+var OB = { lang: S.lang, theme: S.theme, engine: S.engine, mode: S.mode };
+function obHtml() {
+  function chips(k, arr) { return '<div class="scroll" style="flex-wrap:wrap;overflow:visible">' + arr.map(function (x) { return '<button class="chip ' + (OB[k] === x[0] ? 'on' : '') + '" data-a="obSet" data-k="' + k + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+  return '<div class="logo">' + LOGO + '<span>FLASH</span></div><div class="tag">THE WEB. AT LIGHT SPEED.</div><h3>🌍 ' + T('اللغة', 'Language') + '</h3>' + chips('lang', [['ar', 'العربية'], ['en', 'English']]) +
+    '<h3>🎨 ' + T('المظهر', 'Theme') + '</h3>' + chips('theme', [['auto', T('تلقائي', 'Auto')], ['dark', T('داكن', 'Dark')], ['light', T('فاتح', 'Light')]]) +
+    '<h3>🔍 ' + T('محرك البحث الافتراضي', 'Default search engine') + '</h3>' + chips('engine', ENGINES().slice(0, 8).map(function (e) { return [e.id, e.n]; })) +
+    '<h3>⚡ ' + T('وضع التصفح', 'Browsing mode') + '</h3>' + chips('mode', [['fast', 'FAST'], ['extreme', 'EXTREME'], ['saver', 'DATA SAVER']]) +
+    '<div class="card muted">💾 ' + T('وضع توفير البيانات يؤجّل الصور ويمنع تشغيل الفيديو تلقائيًا، ويمكنك تحميل أي صورة بنقرة. لا نطلب أي صلاحيات الآن؛ تُطلب عند الحاجة فقط.', 'Data Saver defers images and blocks video autoplay; tap any image to load it. No permissions are requested now; only when needed.') + '</div><button class="btn" style="width:100%" data-a="obDone">' + T('ابدأ', 'Start') + '</button>';
+}
+ACT.obSet = function (v, el) {
+  var k = el.dataset.k; OB[k] = v; S[k] = v; saveS(); applyLang(); applyTheme();
+  var sh = $('.sheet', OV[OV.length - 1]); if (sh) sh.innerHTML = obHtml();
+};
+ACT.obDone = function () { S.onboarded = true; saveS(); closeAllSheets(); render(); };
+
+/* ========= init ========= */
+document.addEventListener('click', function (e) {
+  var el = e.target && e.target.closest ? e.target.closest('[data-a]') : null; if (!el) return;
+  var f = ACT[el.dataset.a]; if (!f) return;
+  if (el.tagName === 'A') e.preventDefault();
+  try { var r = f(el.dataset.v, el, e); if (r && r.catch) r.catch(function (err) { toast(T('خطأ: ', 'Error: ') + (err && err.message || err), 'err'); }); }
+  catch (err) { toast(T('خطأ: ', 'Error: ') + (err && err.message || err), 'err'); }
+});
+window.addEventListener('error', function (e) { if (e && e.message && !/ResizeObserver|Script error/.test(e.message)) toast(T('خطأ غير متوقع: ', 'Unexpected error: ') + e.message, 'err'); });
+window.addEventListener('unhandledrejection', function (e) { var m = e && e.reason && (e.reason.message || e.reason); if (m) toast(T('خطأ: ', 'Error: ') + m, 'err'); });
+
+function initApp() {
+  applyLang(); applyTheme(); document.title = 'FLASH Browser';
+  if (matchMedia) { try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) { } }
+  restoreTabs();
+  D.downloads.forEach(function (d) { if (d.status === 'downloading') d.status = 'paused'; });
+  saveD('downloads');
+  loadExtList().then(function () { if (SETSH && SETSH.isConnected) refreshSettings(); });
+  cachePrune();
+  window.addEventListener('online', function () { NET.online = true; evalNet(); probeNet(); });
+  window.addEventListener('offline', function () { NET.online = false; evalNet(); });
+  if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', evalNet);
+  evalNet(); probeNet(); setInterval(probeNet, 20000); setInterval(suspendIdle, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) probeNet(); });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'hq') renderHist(e.target.value);
+    if (e.target && e.target.id === 'sq') renderSaved(e.target.value);
+  });
+  // hardware back button (Android) via history sentinel
+  try { history.replaceState({ r: 1 }, ''); history.pushState({ r: 2 }, ''); } catch (e) { }
+  window.addEventListener('popstate', function () {
+    var handled = true;
+    if (OV.length) closeSheet();
+    else if (view === 'browser') { var t = curTab(); if (!tabBack(t)) go('home'); }
+    else if (view !== 'home') go('home');
+    else handled = false;
+    if (handled) { try { history.pushState({ r: 2 }, ''); } catch (e) { } }
+    else { toast(T('اضغط رجوع مرة أخرى للخروج', 'Press back again to exit'), ''); setTimeout(function () { try { history.pushState({ r: 2 }, ''); } catch (e) { } }, 2000); }
+  });
+  view = 'home'; render();
+  setTimeout(function () {
+    var sp = $('#splash'); if (sp) { sp.style.opacity = 0; setTimeout(function () { sp.remove(); }, 350); }
+    if (!S.onboarded) openSheet(obHtml(), true);
+  }, 900);
+  if (Date.now() - LS.get('flash.upd', 0) > 864e5) setTimeout(function () { if (NET.online) checkUpdate(true); }, 6000);
+  pump();
+}
+initApp();
+
+</script>
+</body>
+</html>
