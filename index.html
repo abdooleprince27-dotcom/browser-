@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070E" />
+  <meta name="description" content="FLASH Browser (متصفح البرق) — THE WEB. AT LIGHT SPEED." />
+  <title>FLASH Browser — متصفح البرق</title>
+  <style>
+    :root {
+      --bg-main: #05070E;
+      --bg-surface: #0D1220;
+      --bg-elevated: #141B2E;
+      --bg-card: #11182A;
+      --bg-input: #0B101D;
+      --border: rgba(0, 212, 255, 0.16);
+      --border-strong: rgba(0, 212, 255, 0.35);
+      --text-primary: #F1F5FF;
+      --text-secondary: #94A3C8;
+      --text-muted: #64749A;
+      --accent-blue: #00D4FF;
+      --accent-purple: #8B5CF6;
+      --accent-grad: linear-gradient(135deg, #00D4FF 0%, #5B7CFA 50%, #8B5CF6 100%);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #F43F5E;
+      --incognito-bg: #120922;
+      --incognito-accent: #C084FC;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.light-theme {
+      --bg-main: #F2F5FC;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #E8EEF9;
+      --bg-card: #FFFFFF;
+      --bg-input: #EEF2FA;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(2, 132, 199, 0.4);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-blue: #0284C7;
+      --accent-purple: #7C3AED;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    body.incognito-active {
+      --bg-main: #0D0718;
+      --bg-surface: #170E29;
+      --bg-elevated: #22143B;
+      --bg-card: #1B1130;
+      --bg-input: #140B24;
+      --border: rgba(192, 132, 252, 0.25);
+      --border-strong: rgba(192, 132, 252, 0.55);
+      --accent-blue: #C084FC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #121B36 0%, #05070E 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-bolt {
+      width: 86px;
+      height: 86px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(0,212,255,0.16), rgba(139,92,246,0.22));
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 42px rgba(0, 212, 255, 0.32), inset 0 0 18px rgba(139, 92, 246, 0.25);
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 32px rgba(0,212,255,0.28); }
+      50% { transform: scale(1.05); box-shadow: 0 0 54px rgba(139,92,246,0.5); }
+    }
+    .splash-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .splash-ar {
+      font-size: 16px;
+      font-weight: 600;
+      color: #DCE6FF;
+    }
+    .splash-slogan {
+      font-size: 11px;
+      letter-spacing: 2.6px;
+      color: #00D4FF;
+      font-weight: 700;
+    }
+    .splash-loader {
+      width: 140px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .splash-loader::after {
+      content: "";
+      display: block;
+      width: 55%;
+      height: 100%;
+      background: var(--accent-grad);
+      animation: slideBar 0.9s linear infinite;
+    }
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+
+    /* Main App Shell */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-main);
+    }
+
+    /* Top Chrome */
+    .top-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px 6px;
+      flex-shrink: 0;
+      z-index: 30;
+      position: relative;
+    }
+    .omnibox-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .omnibox-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 8px;
+      min-height: 42px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .omnibox-wrap:focus-within {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.16);
+    }
+    .omnibox-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+    #omnibox-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text-primary);
+      padding: 4px 2px;
+    }
+    #omnibox-input::placeholder {
+      color: var(--text-muted);
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-btn:hover, .icon-btn.active {
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--accent-blue);
+    }
+    .icon-btn.primary-go {
+      background: var(--accent-grad);
+      color: #030712;
+      font-weight: 700;
+    }
+    .icon-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Status Strip */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .status-strip::-webkit-scrollbar { display: none; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.accent {
+      background: rgba(0, 212, 255, 0.13);
+      border-color: rgba(0, 212, 255, 0.4);
+      color: var(--accent-blue);
+    }
+    .pill.purple {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #C4B5FD;
+    }
+    .pill.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--warning);
+    }
+    .pill.danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.42);
+      color: var(--danger);
+    }
+    .pill.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--success);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: transparent;
+      overflow: hidden;
+    }
+    #load-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-grad);
+      transition: width 0.2s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    /* Autocomplete Dropdown */
+    #suggestions-box {
+      position: absolute;
+      top: 56px;
+      left: 10px;
+      right: 10px;
+      max-height: 52vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 90;
+      display: none;
+    }
+    #suggestions-box.open {
+      display: block;
+    }
+    .sug-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .sug-item:last-child { border-bottom: none; }
+    .sug-item:active, .sug-item:hover {
+      background: rgba(0, 212, 255, 0.08);
+    }
+    .sug-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+    .sug-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .sug-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Main Content Stage */
+    #stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Smart Home Screen */
+    #home-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-brand {
+      text-align: center;
+      padding: 10px 8px 6px;
+      background: radial-gradient(ellipse at top, rgba(0, 212, 255, 0.11), transparent 72%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+    .hero-logo-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(0,212,255,0.18), rgba(139,92,246,0.25));
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+    .hero-sub {
+      font-size: 10.5px;
+      letter-spacing: 2px;
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .hero-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 6px 0 0;
+    }
+
+    /* Vertical Search Tabs & Engines */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-action {
+      font-size: 11.5px;
+      color: var(--accent-blue);
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(0, 212, 255, 0.1);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .chip.selected {
+      background: var(--accent-grad);
+      color: #040814;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Speed Modes Grid */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mode-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .mode-card.active {
+      border-color: var(--accent-blue);
+      background: linear-gradient(145deg, rgba(0,212,255,0.14), rgba(139,92,246,0.12));
+    }
+    .mode-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mode-card-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Site Shortcuts Grid */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .site-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .site-tile:active { transform: scale(0.95); }
+    .site-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      background: var(--accent-grad);
+    }
+    .site-label {
+      font-size: 11px;
+      color: var(--text-primary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Web Viewport Slot */
+    #viewport-slot {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-main);
+    }
+    #viewport-slot.active {
+      display: flex;
+    }
+    #fallback-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(0, 212, 255, 0.12);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    #fallback-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      display: none;
+    }
+    #native-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+    #page-error-box {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-main);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      z-index: 15;
+    }
+    #page-error-box.open { display: flex; }
+
+    /* Bottom Navigation Bar */
+    .bottom-bar {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      padding: 5px 4px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+    .nav-btn:active { background: rgba(0, 212, 255, 0.14); }
+    .nav-btn.active { color: var(--accent-blue); }
+    .nav-btn:disabled { opacity: 0.32; pointer-events: none; }
+    .tab-count-box {
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border: 1.8px solid currentColor;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Modals & Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 12, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-backdrop.center-modal {
+      align-items: center;
+      padding: 14px;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 86vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .center-modal .sheet {
+      border-radius: 20px;
+      max-height: 88vh;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sheet-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .tool-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      position: relative;
+    }
+    .tool-item:active { transform: scale(0.96); border-color: var(--accent-blue); }
+    .tool-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--accent-blue);
+      color: #030712;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    /* Common Buttons & Form Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .btn.primary {
+      background: var(--accent-grad);
+      color: #040814;
+      border: none;
+    }
+    .btn.danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--danger);
+    }
+    .btn.ok {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--success);
+    }
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+    .field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+    .field:focus { border-color: var(--accent-blue); }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .list-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .list-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .list-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2A344D;
+      border-radius: 99px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent-blue);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Download Progress Bar */
+    .dl-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .dl-bar-fill {
+      height: 100%;
+      background: var(--accent-grad);
+      transition: width 0.25s;
+    }
+
+    /* File Ready Preview */
+    .file-preview-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 210px;
+      overflow: auto;
+      text-align: center;
+    }
+    .file-preview-box img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+    }
+    .file-preview-box pre {
+      margin: 0;
+      text-align: start;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      direction: ltr;
+    }
+    .status-msg {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.ok { background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: var(--success); }
+    .status-msg.warn { background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45); color: var(--warning); }
+    .status-msg.err { background: rgba(244,63,94,0.16); border: 1px solid rgba(244,63,94,0.45); color: var(--danger); }
+
+    /* Reader Mode Themes */
+    #reader-content.reader-dark { background: #0B0F1A; color: #E5ECF8; }
+    #reader-content.reader-sepia { background: #F5ECD7; color: #3B2F23; }
+    #reader-content.reader-light { background: #FFFFFF; color: #111827; }
+    #reader-content {
+      padding: 16px;
+      border-radius: 14px;
+      line-height: 1.9;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #141D34;
+      color: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 500;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted-empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 18px 8px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" onclick="hideSplash()">
+    <div class="splash-bolt">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="boltGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00D4FF" />
+            <stop offset="100%" stop-color="#8B5CF6" />
+          </linearGradient>
+        </defs>
+        <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#boltGrad)" />
+      </svg>
+    </div>
+    <div class="splash-title">FLASH Browser</div>
+    <div class="splash-ar">متصفح البرق</div>
+    <div class="splash-slogan">THE WEB. AT LIGHT SPEED.</div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <!-- Main Browser Shell -->
+  <div id="app-shell">
+    <!-- Top Omnibox & Status Bar -->
+    <header class="top-bar">
+      <div class="omnibox-row">
+        <div class="omnibox-wrap">
+          <span class="omnibox-icon" id="security-icon" title="حالة الصفحة">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" />
+            </svg>
+          </span>
+          <input id="omnibox-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
+                 placeholder="ابحث أو اكتب عنوان موقع (مثال: wikipedia.org)..." />
+          <button class="icon-btn" id="btn-clear-input" style="display:none" title="مسح">✕</button>
+          <button class="icon-btn" id="btn-voice" title="البحث الصوتي">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="22" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btn-visual" title="البحث بالصور">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        <button class="icon-btn primary-go" id="btn-go" title="انتقال">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="status-strip">
+        <button class="pill accent" id="pill-mode" onclick="cycleQuickMode()">⚡ FAST MODE</button>
+        <button class="pill purple" id="pill-adblock" onclick="openModal('modal-settings')">🛡️ محجوب: 0</button>
+        <span class="pill ok" id="pill-network"><span class="dot"></span><span id="net-text">متصل</span></span>
+        <button class="pill warn" id="pill-load-images" style="display:none" onclick="loadCurrentTabImages()">🖼️ تحميل الصور</button>
+        <span class="pill purple" id="pill-incognito" style="display:none">🕶️ تصفح خفي</span>
+      </div>
+
+      <div class="progress-track"><div id="load-progress-bar"></div></div>
+      <div id="suggestions-box"></div>
+    </header>
+
+    <!-- Stage: Home View or Active WebView -->
+    <main id="stage">
+      <!-- Smart Home Page -->
+      <section id="home-view">
+        <div class="hero-brand">
+          <div class="hero-logo-row">
+            <div class="hero-emblem">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#00D4FF" />
+              </svg>
+            </div>
+            <div style="text-align:start">
+              <h1 class="hero-title">FLASH Browser</h1>
+              <div class="hero-sub">THE WEB. AT LIGHT SPEED.</div>
+            </div>
+          </div>
+          <p class="hero-desc" data-i18n="heroDesc">متصفح البرق — سرعة فائقة، توفير بيانات، وحماية ذكية للخصوصية</p>
+        </div>
+
+        <!-- Weak Network / Offline Helper Banner -->
+        <div id="network-alert" class="section-card" style="display:none; border-color: rgba(245,158,11,0.5);">
+          <div class="row-between">
+            <div>
+              <div class="list-title" id="network-alert-title">تنبيه الاتصال</div>
+              <div class="list-sub" id="network-alert-sub">تم رصد ضعف أو انقطاع في الإنترنت</div>
+            </div>
+            <div class="row">
+              <button class="btn sm primary" onclick="enableWeakNetworkQuick()">وضع الإنترنت الضعيف</button>
+              <button class="btn sm" onclick="openModal('modal-offline')">الصفحات المحفوظة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Verticals & Engines -->
+        <div class="section-card">
+          <div class="section-head">
+            <span class="section-title" data-i18n="searchType">🔎 نوع البحث ومحرك البحث</span>
+            <span class="pill accent" id="active-engine-label">Google</span>
+          </div>
+          <div class="chip-row" id="verticals-bar" style="margin-bottom: 8px;"></div>
+          <div class="chip-row" id="engines-bar"></div>
+        </div>
+
+        <!-- Speed & Data Optimization Deck -->
+        <div class="section-card">
+          <div class="section-head">
+            <span class="section-title" data-i18n="perfModes">⚡ أوضاع السرعة وتوفير البيانات</span>
+            <button class="section-action" onclick="openModal('modal-settings')" data-i18n="advanced">متقدم</button>
+          </div>
+          <div class="modes-grid">
+            <button class="mode-card" id="card-mode-fast" onclick="setSpeedPreset('fast')">
+              <div class="mode-card-title"><span>⚡ FAST MODE</span><span id="badge-fast"></span></div>
+              <div class="mode-card-sub">تصفح سريع وكامل مع تحميل كسول للصور</div>
+            </button>
+            <button class="mode-card" id="card-mode-extreme" onclick="setSpeedPreset('extreme')">
+              <div class="mode-card-title"><span>🚀 EXTREME MODE</span><span id="badge-extreme"></span></div>
+              <div class="mode-card-sub">النصوص أولاً وحجب الموارد والوسائط الثقيلة</div>
+            </button>
+            <button class="mode-card" id="card-mode-saver" onclick="toggleQuickFlag('dataSaver')">
+              <div class="mode-card-title"><span>📉 DATA SAVER</span><span id="badge-saver"></span></div>
+              <div class="mode-card-sub">تقليل البيانات وتأجيل الصور مع ترويسة Save-Data</div>
+            </button>
+            <button class="mode-card" id="card-mode-weak" onclick="toggleQuickFlag('weakNetwork')">
+              <div class="mode-card-title"><span>📶 WEAK NETWORK</span><span id="badge-weak"></span></div>
+              <div class="mode-card-sub">مخصص للإنترنت الضعيف مع أولوية الكاش والنص</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Favorites Shortcuts -->
+        <div class="section-card">
+          <div class="section-head">
+            <span class="section-title" data-i18n="favoritesTitle">⭐ المواقع المفضلة</span>
+            <button class="section-action" onclick="openModal('modal-bookmarks')" data-i18n="manage">إدارة</button>
+          </div>
+          <div class="sites-grid" id="home-favorites-grid"></div>
+        </div>
+
+        <!-- Most Visited -->
+        <div class="section-card">
+          <div class="section-head">
+            <span class="section-title" data-i18n="mostVisited">🔥 الأكثر زيارة</span>
+            <button class="section-action" onclick="openModal('modal-history')" data-i18n="historyBtn">السجل</button>
+          </div>
+          <div class="sites-grid" id="home-topsites-grid"></div>
+        </div>
+      </section>
+
+      <!-- Active Web Viewport -->
+      <section id="viewport-slot">
+        <div id="fallback-banner">
+          <span>وضع المعاينة على الويب (بعض المواقع تمنع iframe، داخل APK يعمل محرك Android WebView الأصلي الكامل)</span>
+          <button class="btn sm primary" id="btn-open-external">فتح خارجياً</button>
+        </div>
+        <iframe id="fallback-iframe" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+        <div id="native-placeholder">
+          <div class="splash-bolt" style="width:54px;height:54px;border-radius:16px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#00D4FF" />
+            </svg>
+          </div>
+          <div id="native-loading-label">جارٍ تحميل الصفحة في محرك FLASH WebView...</div>
+        </div>
+        <div id="page-error-box">
+          <div style="font-size:36px">⚠️</div>
+          <div class="list-title" id="err-title">تعذر تحميل الصفحة</div>
+          <div class="list-sub" id="err-detail">تحقق من اتصال الإنترنت ثم أعد المحاولة.</div>
+          <div class="row" style="flex-wrap:wrap;justify-content:center;">
+            <button class="btn primary" onclick="reloadActiveTab()">إعادة المحاولة</button>
+            <button class="btn" onclick="enableWeakNetworkQuick(); reloadActiveTab();">وضع الإنترنت الضعيف</button>
+            <button class="btn" onclick="openModal('modal-offline')">الصفحات المحفوظة</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-bar">
+      <button class="nav-btn" id="nav-back" onclick="navBack()" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6" /></svg>
+        <span data-i18n="back">رجوع</span>
+      </button>
+      <button class="nav-btn" id="nav-forward" onclick="navForward()" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6" /></svg>
+        <span data-i18n="forward">تقدم</span>
+      </button>
+      <button class="nav-btn" id="nav-reload" onclick="reloadActiveTab()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><polyline points="21 3 21 8 16 8" /></svg>
+        <span data-i18n="reload">تحديث</span>
+      </button>
+      <button class="nav-btn" id="nav-home" onclick="goHomeTab()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+        <span data-i18n="home">الرئيسية</span>
+      </button>
+      <button class="nav-btn" id="nav-bookmark" onclick="toggleCurrentBookmark()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+        <span data-i18n="fav">مفضلة</span>
+      </button>
+      <button class="nav-btn" id="nav-share" onclick="shareCurrentPage()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span data-i18n="share">مشاركة</span>
+      </button>
+      <button class="nav-btn" id="nav-tabs" onclick="openModal('modal-tabs')">
+        <span class="tab-count-box" id="tabs-badge">1</span>
+        <span data-i18n="tabs">التبويبات</span>
+      </button>
+      <button class="nav-btn" id="nav-tools" onclick="openModal('modal-tools')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        <span data-i18n="tools">الأدوات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================== MODALS & DRAWERS ===================== -->
+
+  <!-- Tools Panel -->
+  <div class="modal-backdrop" id="modal-tools" onclick="backdropClose(event, 'modal-tools')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">🧰 لوحة أدوات FLASH Browser</div>
+        <button class="icon-btn" onclick="closeModal('modal-tools')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="tools-grid">
+          <button class="tool-item" onclick="closeModal('modal-tools'); createNewTab(false);"><span>➕</span><span>تبويب جديد</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); createNewTab(true);"><span>🕶️</span><span>تصفح خفي</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-downloads');"><span>⬇️</span><span>التنزيلات</span><span class="tool-badge" id="dl-count-badge" style="display:none">0</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-history');"><span>🕒</span><span>السجل</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-bookmarks');"><span>⭐</span><span>المفضلة</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-offline');"><span>📄</span><span>صفحات محفوظة</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); saveCurrentPageOffline();"><span>💾</span><span>حفظ الصفحة</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openReaderMode();"><span>📖</span><span>وضع القراءة</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); translateCurrentPage();"><span>🌐</span><span>ترجمة الصفحة</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); startVoiceSearch();"><span>🎙️</span><span>بحث صوتي</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-visual');"><span>📷</span><span>بحث بالصور</span></button>
+          <button class="tool-item" onclick="closeModal('modal-tools'); openModal('modal-settings');"><span>⚙️</span><span>الإعدادات</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Manager -->
+  <div class="modal-backdrop" id="modal-tabs" onclick="backdropClose(event, 'modal-tabs')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">🗂️ إدارة التبويبات (<span id="tabs-modal-count">1</span>)</div>
+        <button class="icon-btn" onclick="closeModal('modal-tabs')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="row" style="flex-wrap:wrap;">
+          <button class="btn primary" style="flex:1" onclick="createNewTab(false); closeModal('modal-tabs');">+ تبويب جديد</button>
+          <button class="btn" style="flex:1" onclick="createNewTab(true); closeModal('modal-tabs');">🕶️ تبويب خفي</button>
+          <button class="btn sm" id="btn-restore-tab" onclick="restoreClosedTab()" disabled>↩️ استعادة مغلق</button>
+        </div>
+        <div id="tabs-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <button class="btn danger sm" onclick="closeAllTabs()">إغلاق جميع التبويبات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download Manager -->
+  <div class="modal-backdrop" id="modal-downloads" onclick="backdropClose(event, 'modal-downloads')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">⬇️ مدير التنزيلات المتكامل</div>
+        <button class="icon-btn" onclick="closeModal('modal-downloads')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="row">
+          <input id="manual-dl-url" class="field" type="url" placeholder="الصق رابط ملف للتنزيل المباشر (PDF, ZIP, MP3, ...)" />
+          <button class="btn primary" onclick="startManualDownload()">تنزيل</button>
+        </div>
+        <div class="row-between">
+          <span class="list-sub">مسار الحفظ: Documents/FLASH Browser/</span>
+          <button class="btn sm" onclick="exportSessionReportFile()">تصدير تقرير الجلسة</button>
+        </div>
+        <div id="downloads-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookmarks Modal -->
+  <div class="modal-backdrop" id="modal-bookmarks" onclick="backdropClose(event, 'modal-bookmarks')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">⭐ إدارة المواقع المفضلة</div>
+        <button class="icon-btn" onclick="closeModal('modal-bookmarks')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="list-item">
+          <div class="row">
+            <input id="bm-title" class="field" placeholder="اسم الموقع" />
+            <select id="bm-folder" class="field" style="max-width:110px;">
+              <option value="عام">عام</option>
+              <option value="أخبار">أخبار</option>
+              <option value="تعليم">تعليم</option>
+              <option value="ترفيه">ترفيه</option>
+              <option value="عمل">عمل</option>
+            </select>
+          </div>
+          <div class="row">
+            <input id="bm-url" class="field" placeholder="https://example.com" />
+            <button class="btn primary" onclick="addBookmarkFromForm()">إضافة</button>
+          </div>
+        </div>
+        <div class="chip-row" id="bm-folder-chips"></div>
+        <div class="row-between">
+          <input id="bm-search" class="field" placeholder="بحث في المفضلة..." oninput="renderBookmarksModal()" />
+          <button class="btn sm" onclick="exportBookmarksJson()">تصدير</button>
+        </div>
+        <div id="bookmarks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="modal-history" onclick="backdropClose(event, 'modal-history')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">🕒 سجل التصفح والبحث</div>
+        <button class="icon-btn" onclick="closeModal('modal-history')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="row">
+          <input id="history-search" class="field" placeholder="ابحث في السجل..." oninput="renderHistoryModal()" />
+          <button class="btn danger sm" onclick="clearAllHistory()">مسح الكل</button>
+        </div>
+        <div id="history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Saved Pages Modal -->
+  <div class="modal-backdrop" id="modal-offline" onclick="backdropClose(event, 'modal-offline')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">📄 الصفحات المحفوظة دون إنترنت</div>
+        <button class="icon-btn" onclick="closeModal('modal-offline')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <button class="btn primary" onclick="closeModal('modal-offline'); saveCurrentPageOffline();">💾 حفظ الصفحة الحالية للقراءة دون إنترنت</button>
+        <div id="offline-pages-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Page Viewer Modal -->
+  <div class="modal-backdrop center-modal" id="modal-offline-viewer" onclick="backdropClose(event, 'modal-offline-viewer')">
+    <div class="sheet" style="height:86vh;">
+      <div class="sheet-header">
+        <div class="sheet-title" id="offline-viewer-title">عرض دون إنترنت</div>
+        <div class="row">
+          <button class="btn sm" onclick="exportCurrentOfflineHtml()">تصدير HTML</button>
+          <button class="icon-btn" onclick="closeModal('modal-offline-viewer')">✕</button>
+        </div>
+      </div>
+      <iframe id="offline-viewer-frame" sandbox="" style="flex:1;border:none;background:#fff;width:100%;"></iframe>
+    </div>
+  </div>
+
+  <!-- Reader Mode Modal -->
+  <div class="modal-backdrop center-modal" id="modal-reader" onclick="backdropClose(event, 'modal-reader')">
+    <div class="sheet" style="height:86vh;">
+      <div class="sheet-header">
+        <div class="sheet-title">📖 وضع القراءة</div>
+        <div class="row">
+          <button class="btn sm" onclick="adjustReaderFont(-2)">A-</button>
+          <button class="btn sm" onclick="adjustReaderFont(2)">A+</button>
+          <button class="btn sm" onclick="cycleReaderTheme()">🎨</button>
+          <button class="icon-btn" onclick="closeModal('modal-reader')">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div id="reader-content" class="reader-dark"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Search Modal -->
+  <div class="modal-backdrop center-modal" id="modal-visual" onclick="backdropClose(event, 'modal-visual')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">📷 البحث بالصور</div>
+        <button class="icon-btn" onclick="closeModal('modal-visual')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="list-sub">اختر صورة من جهازك لمعاينتها، ثم افتح خدمة البحث المرئي لرفعها والبحث عن العناصر المشابهة (يعتمد البحث المرئي على خدمة خارجية مثل Google Lens أو Yandex Images).</div>
+        <input type="file" id="visual-file-input" accept="image/*" class="field" onchange="previewVisualFile(this)" />
+        <div id="visual-preview" class="file-preview-box" style="display:none"></div>
+        <div class="row">
+          <button class="btn primary" style="flex:1" onclick="openVisualEngine('google')">فتح Google Lens</button>
+          <button class="btn" style="flex:1" onclick="openVisualEngine('yandex')">فتح Yandex Images</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings" onclick="backdropClose(event, 'modal-settings')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">⚙️ الإعدادات المتقدمة</div>
+        <button class="icon-btn" onclick="closeModal('modal-settings')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <!-- General & Search Engine -->
+        <div class="list-item">
+          <div class="list-title">محرك البحث واللغة والمظهر</div>
+          <div class="row-between">
+            <span>محرك البحث الافتراضي</span>
+            <select id="set-engine" class="field" style="max-width:170px" onchange="updateSetting('defaultEngine', this.value)"></select>
+          </div>
+          <div class="row-between">
+            <span>اللغة (Language)</span>
+            <select id="set-lang" class="field" style="max-width:170px" onchange="updateSetting('lang', this.value)">
+              <option value="ar">العربية (RTL)</option>
+              <option value="en">English (LTR)</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <span>المظهر (ليلي / نهاري)</span>
+            <select id="set-theme" class="field" style="max-width:170px" onchange="updateSetting('theme', this.value)">
+              <option value="dark">الوضع الليلي المستقبلي</option>
+              <option value="light">الوضع النهاري</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Speed & Data Optimization -->
+        <div class="list-item">
+          <div class="list-title">⚡ السرعة وتوفير البيانات والإنترنت الضعيف</div>
+          <div class="row-between">
+            <span>وضع السرعة</span>
+            <select id="set-speed" class="field" style="max-width:170px" onchange="updateSetting('speedMode', this.value)">
+              <option value="fast">FAST MODE (سريع)</option>
+              <option value="extreme">EXTREME MODE (فائق الخفة)</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <span>وضع توفير البيانات (DATA SAVER)</span>
+            <label class="switch"><input type="checkbox" id="set-datasaver" onchange="updateSetting('dataSaver', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>وضع الإنترنت الضعيف (WEAK NETWORK)</span>
+            <label class="switch"><input type="checkbox" id="set-weaknet" onchange="updateSetting('weakNetwork', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>اقتراحات البحث الحية (عند الاتصال)</span>
+            <label class="switch"><input type="checkbox" id="set-suggestions" onchange="updateSetting('liveSuggestions', this.checked)" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <!-- Privacy & Ad Blocker -->
+        <div class="list-item">
+          <div class="list-title">🛡️ الخصوصية ومانع الإعلانات والمتعقبات</div>
+          <div class="row-between">
+            <span>تفعيل مانع الإعلانات والمتعقبات</span>
+            <label class="switch"><input type="checkbox" id="set-adblock" onchange="updateSetting('adBlockEnabled', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>حظر ملفات تعريف الارتباط للجهات الخارجية</span>
+            <label class="switch"><input type="checkbox" id="set-3p-cookies" onchange="updateSetting('blockThirdPartyCookies', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>إرسال ترويسة عدم التتبع (DNT)</span>
+            <label class="switch"><input type="checkbox" id="set-dnt" onchange="updateSetting('doNotTrack', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>ترقية الروابط إلى HTTPS تلقائياً</span>
+            <label class="switch"><input type="checkbox" id="set-https" onchange="updateSetting('httpsOnly', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>أذونات الموقع الجغرافي للمواقع</span>
+            <label class="switch"><input type="checkbox" id="set-geo" onchange="updateSetting('allowLocation', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row-between">
+            <span>أذونات الكاميرا/الميكروفون داخل المواقع</span>
+            <label class="switch"><input type="checkbox" id="set-media" onchange="updateSetting('allowMediaPerms', this.checked)" /><span class="slider"></span></label>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:8px; margin-top:4px;">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="list-sub">قائمة الحجب القابلة للتحديث (<span id="blocklist-count">0</span> نطاق)</span>
+              <button class="btn sm" onclick="resetDefaultBlocklist()">استعادة الافتراضي</button>
+            </div>
+            <div class="row">
+              <input id="custom-block-domain" class="field" placeholder="أضف نطاقاً للحجب (مثال: ads.example.com)" />
+              <button class="btn sm primary" onclick="addCustomBlockDomain()">إضافة</button>
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <input id="blocklist-url" class="field" placeholder="رابط قائمة حجب نصية (تحديث خارجي اختياري)" />
+              <button class="btn sm" onclick="updateBlocklistFromUrl()">تحديث</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory, Cache & Downloads -->
+        <div class="list-item">
+          <div class="list-title">🧠 الذاكرة والبطارية والتخزين المؤقت والتنزيلات</div>
+          <div class="list-sub" id="memory-stats-text">جارٍ قراءة حالة الذاكرة...</div>
+          <div class="row-between">
+            <span>أقصى عدد تبويبات نشطة في الذاكرة</span>
+            <select id="set-maxtabs" class="field" style="max-width:110px" onchange="updateSetting('maxLiveTabs', Number(this.value))">
+              <option value="3">3 (توفير بطارية)</option>
+              <option value="6">6 (متوازن)</option>
+              <option value="10">10 (أداء عالٍ)</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <span>استئناف التنزيلات المتوقفة عند دعم الخادم</span>
+            <label class="switch"><input type="checkbox" id="set-autoresume" onchange="updateSetting('autoResumeDownloads', this.checked)" /><span class="slider"></span></label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;">
+            <button class="btn sm" onclick="clearCacheAction()">مسح التخزين المؤقت</button>
+            <button class="btn sm" onclick="clearCookiesAction()">مسح الكوكيز</button>
+            <button class="btn sm danger" onclick="clearAllBrowserData()">مسح جميع البيانات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE READY TO SAVE MODAL (Section 4A Mandatory System) -->
+  <div class="modal-backdrop center-modal" id="modal-file-ready" onclick="backdropClose(event, 'modal-file-ready')">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">📦 ملف جاهز للحفظ</div>
+        <button class="icon-btn" onclick="closeModal('modal-file-ready')">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="list-item">
+          <div class="list-title" id="fr-name">file.bin</div>
+          <div class="row-between">
+            <span class="list-sub" id="fr-size">0 B</span>
+            <span class="pill accent" id="fr-mime">application/octet-stream</span>
+          </div>
+        </div>
+        <div class="file-preview-box" id="fr-preview"></div>
+        <div id="fr-progress-wrap" style="display:none;">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="list-sub" id="fr-progress-label">جارٍ حفظ الملف على دفعات...</span>
+            <span class="list-sub" id="fr-progress-pct">0%</span>
+          </div>
+          <div class="dl-bar"><div class="dl-bar-fill" id="fr-progress-fill" style="width:0%"></div></div>
+        </div>
+        <div id="fr-status" class="status-msg"></div>
+        <div class="row">
+          <button class="btn primary" id="btn-fr-save" style="flex:1" onclick="handleReadyFileSave()">💾 حفظ</button>
+          <button class="btn ok" id="btn-fr-share" style="flex:1" onclick="handleReadyFileShare()">📤 مشاركة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================================================================
+      // 0. ENVIRONMENT & SERVICE WORKER GUARD (Section 4B)
+      // ================================================================
+      const isCapacitor = typeof window.Capacitor !== 'undefined' && !!window.Capacitor;
+      const CapPlugins = isCapacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : {};
+      const FlashEngine = CapPlugins.FlashEngine || null;
+      const CapFilesystem = CapPlugins.Filesystem || null;
+      const CapShare = CapPlugins.Share || null;
+
+      // Never register a Service Worker when running inside Capacitor
+      if (isCapacitor && 'serviceWorker' in navigator) {
+        try {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister(); });
+          });
+        } catch (_) {}
+      }
+
+      // ================================================================
+      // 1. CONSTANTS: SEARCH ENGINES, VERTICALS, DEFAULT BLOCKLIST
+      // ================================================================
+      const CHUNK_SIZE_BYTES = 1572864; // Exact 1.5 MiB Base64-aligned chunk size
+
+      const SEARCH_ENGINES = {
+        google: {
+          name: 'Google',
+          all: 'https://www.google.com/search?q={q}',
+          images: 'https://www.google.com/search?tbm=isch&q={q}',
+          videos: 'https://www.google.com/search?tbm=vid&q={q}',
+          news: 'https://www.google.com/search?tbm=nws&q={q}',
+          maps: 'https://www.google.com/maps/search/{q}',
+          articles: 'https://scholar.google.com/scholar?q={q}'
+        },
+        bing: {
+          name: 'Bing',
+          all: 'https://www.bing.com/search?q={q}',
+          images: 'https://www.bing.com/images/search?q={q}',
+          videos: 'https://www.bing.com/videos/search?q={q}',
+          news: 'https://www.bing.com/news/search?q={q}',
+          maps: 'https://www.bing.com/maps?q={q}',
+          articles: 'https://www.bing.com/search?q={q}+site%3Awikipedia.org'
+        },
+        yahoo: {
+          name: 'Yahoo',
+          all: 'https://search.yahoo.com/search?p={q}',
+          images: 'https://images.search.yahoo.com/search/images?p={q}',
+          videos: 'https://video.search.yahoo.com/search/video?p={q}',
+          news: 'https://news.search.yahoo.com/search?p={q}',
+          maps: 'https://www.openstreetmap.org/search?query={q}',
+          articles: 'https://search.yahoo.com/search?p={q}+article'
+        },
+        duckduckgo: {
+          name: 'DuckDuckGo',
+          all: 'https://duckduckgo.com/?q={q}',
+          images: 'https://duckduckgo.com/?q={q}&iax=images&ia=images',
+          videos: 'https://duckduckgo.com/?q={q}&iax=videos&ia=videos',
+          news: 'https://duckduckgo.com/?q={q}&iar=news&ia=news',
+          maps: 'https://duckduckgo.com/?q={q}&iaxm=maps',
+          articles: 'https://duckduckgo.com/?q={q}+site%3Awikipedia.org'
+        },
+        brave: {
+          name: 'Brave Search',
+          all: 'https://search.brave.com/search?q={q}',
+          images: 'https://search.brave.com/images?q={q}',
+          videos: 'https://search.brave.com/videos?q={q}',
+          news: 'https://search.brave.com/news?q={q}',
+          maps: 'https://www.openstreetmap.org/search?query={q}',
+          articles: 'https://search.brave.com/search?q={q}+article'
+        },
+        yandex: {
+          name: 'Yandex',
+          all: 'https://yandex.com/search/?text={q}',
+          images: 'https://yandex.com/images/search?text={q}',
+          videos: 'https://yandex.com/video/search?text={q}',
+          news: 'https://yandex.com/search/?text={q}+news',
+          maps: 'https://yandex.com/maps/?text={q}',
+          articles: 'https://yandex.com/search/?text={q}+wikipedia'
+        },
+        ecosia: {
+          name: 'Ecosia',
+          all: 'https://www.ecosia.org/search?q={q}',
+          images: 'https://www.ecosia.org/images?q={q}',
+          videos: 'https://www.ecosia.org/videos?q={q}',
+          news: 'https://www.ecosia.org/news?q={q}',
+          maps: 'https://www.openstreetmap.org/search?query={q}',
+          articles: 'https://www.ecosia.org/search?q={q}+article'
+        },
+        startpage: {
+          name: 'Startpage',
+          all: 'https://www.startpage.com/do/search?q={q}',
+          images: 'https://www.startpage.com/do/search?cat=pics&q={q}',
+          videos: 'https://www.startpage.com/do/search?cat=video&q={q}',
+          news: 'https://www.startpage.com/do/search?cat=news&q={q}',
+          maps: 'https://www.openstreetmap.org/search?query={q}',
+          articles: 'https://www.startpage.com/do/search?q={q}+wikipedia'
+        }
+      };
+
+      const VERTICALS = [
+        { id: 'all', ar: 'الكل', en: 'All' },
+        { id: 'images', ar: 'صور', en: 'Images' },
+        { id: 'videos', ar: 'فيديو', en: 'Videos' },
+        { id: 'news', ar: 'أخبار', en: 'News' },
+        { id: 'maps', ar: 'خرائط', en: 'Maps' },
+        { id: 'articles', ar: 'مقالات', en: 'Articles' }
+      ];
+
+      const DEFAULT_BOOKMARKS = [
+        { id: 'bm1', title: 'Google', url: 'https://www.google.com', folder: 'عام' },
+        { id: 'bm2', title: 'ويكيبيديا', url: 'https://ar.wikipedia.org', folder: 'تعليم' },
+        { id: 'bm3', title: 'YouTube', url: 'https://m.youtube.com', folder: 'ترفيه' },
+        { id: 'bm4', title: 'الجزيرة نت', url: 'https://www.aljazeera.net', folder: 'أخبار' },
+        { id: 'bm5', title: 'GitHub', url: 'https://github.com', folder: 'عمل' },
+        { id: 'bm6', title: 'DuckDuckGo', url: 'https://duckduckgo.com', folder: 'عام' },
+        { id: 'bm7', title: 'BBC عربي', url: 'https://www.bbc.com/arabic', folder: 'أخبار' },
+        { id: 'bm8', title: 'OpenStreetMap', url: 'https://www.openstreetmap.org', folder: 'عام' }
+      ];
+
+      const DEFAULT_BLOCKLIST = [
+        'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
+        'adservice.google.com', 'pagead2.googlesyndication.com', 'tpc.googlesyndication.com',
+        'google-analytics.com', 'googletagmanager.com', 'googletagservices.com',
+        'taboola.com', 'outbrain.com', 'adnxs.com', 'adsrvr.org', 'criteo.com',
+        'criteo.net', 'rubiconproject.com', 'pubmatic.com', 'openx.net',
+        'amazon-adsystem.com', 'scorecardresearch.com', 'quantserve.com',
+        'hotjar.com', 'mixpanel.com', 'segment.io', 'amplitude.com',
+        'facebook.net', 'connect.facebook.net', 'pixel.facebook.com',
+        'ads.twitter.com', 'analytics.twitter.com', 'ads-twitter.com',
+        'ads.yahoo.com', 'advertising.com', 'popads.net', 'popcash.net',
+        'propellerads.com', 'exoclick.com', 'mgid.com', 'revcontent.com',
+        'zedo.com', 'serving-sys.com', 'moatads.com', 'adform.net',
+        'smartadserver.com', 'yieldmo.com', 'sharethrough.com', 'tapad.com',
+        'branch.io', 'appsflyer.com', 'adjust.com', 'chartbeat.com'
+      ];
+
+      const I18N = {
+        ar: {
+          heroDesc: 'متصفح البرق — سرعة فائقة، توفير بيانات، وحماية ذكية للخصوصية',
+          searchType: '🔎 نوع البحث ومحرك البحث',
+          perfModes: '⚡ أوضاع السرعة وتوفير البيانات',
+          advanced: 'متقدم',
+          favoritesTitle: '⭐ المواقع المفضلة',
+          manage: 'إدارة',
+          mostVisited: '🔥 الأكثر زيارة',
+          historyBtn: 'السجل',
+          back: 'رجوع', forward: 'تقدم', reload: 'تحديث', home: 'الرئيسية',
+          fav: 'مفضلة', share: 'مشاركة', tabs: 'التبويبات', tools: 'الأدوات',
+          placeholder: 'ابحث أو اكتب عنوان موقع (مثال: wikipedia.org)...'
+        },
+        en: {
+          heroDesc: 'Next-gen lightning browser — high speed, data saving, smart privacy',
+          searchType: '🔎 Search Type & Engine',
+          perfModes: '⚡ Speed & Data Modes',
+          advanced: 'Advanced',
+          favoritesTitle: '⭐ Favorites',
+          manage: 'Manage',
+          mostVisited: '🔥 Most Visited',
+          historyBtn: 'History',
+          back: 'Back', forward: 'Fwd', reload: 'Reload', home: 'Home',
+          fav: 'Fav', share: 'Share', tabs: 'Tabs', tools: 'Tools',
+          placeholder: 'Search or enter website URL (e.g. wikipedia.org)...'
+        }
+      };
+
+      // ================================================================
+      // 2. STORAGE HELPERS & INDEXEDDB FOR OFFLINE PAGES
+      // ================================================================
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+      }
+
+      const OfflineDB = {
+        dbPromise: null,
+        open: function () {
+          if (this.dbPromise) return this.dbPromise;
+          this.dbPromise = new Promise(function (resolve, reject) {
+            if (!('indexedDB' in window)) {
+              reject(new Error('IndexedDB unavailable'));
+              return;
+            }
+            const req = indexedDB.open('FlashBrowserOfflineDB', 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('pages')) {
+                db.createObjectStore('pages', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          });
+          return this.dbPromise;
+        },
+        put: async function (page) {
+          try {
+            const db = await this.open();
+            return await new Promise(function (res, rej) {
+              const tx = db.transaction('pages', 'readwrite');
+              tx.objectStore('pages').put(page);
+              tx.oncomplete = function () { res(true); };
+              tx.onerror = function () { rej(tx.error); };
+            });
+          } catch (_) {
+            const arr = loadJSON('flash_offline_fallback', []);
+            const next = [page].concat(arr.filter(function (x) { return x.id !== page.id; })).slice(0, 15);
+            saveJSON('flash_offline_fallback', next);
+            return true;
+          }
+        },
+        getAll: async function () {
+          try {
+            const db = await this.open();
+            return await new Promise(function (res, rej) {
+              const tx = db.transaction('pages', 'readonly');
+              const req = tx.objectStore('pages').getAll();
+              req.onsuccess = function () {
+                const list = req.result || [];
+                list.sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+                res(list);
+              };
+              req.onerror = function () { rej(req.error); };
+            });
+          } catch (_) {
+            return loadJSON('flash_offline_fallback', []);
+          }
+        },
+        remove: async function (id) {
+          try {
+            const db = await this.open();
+            return await new Promise(function (res, rej) {
+              const tx = db.transaction('pages', 'readwrite');
+              tx.objectStore('pages').delete(id);
+              tx.oncomplete = function () { res(true); };
+              tx.onerror = function () { rej(tx.error); };
+            });
+          } catch (_) {
+            const arr = loadJSON('flash_offline_fallback', []).filter(function (x) { return x.id !== id; });
+            saveJSON('flash_offline_fallback', arr);
+            return true;
+          }
+        },
+        clear: async function () {
+          try {
+            const db = await this.open();
+            return await new Promise(function (res, rej) {
+              const tx = db.transaction('pages', 'readwrite');
+              tx.objectStore('pages').clear();
+              tx.oncomplete = function () { res(true); };
+              tx.onerror = function () { rej(tx.error); };
+            });
+          } catch (_) {
+            saveJSON('flash_offline_fallback', []);
+          }
+        }
+      };
+
+      // ================================================================
+      // 3. APPLICATION STATE
+      // ================================================================
+      const state = {
+        settings: Object.assign({
+          defaultEngine: 'google',
+          vertical: 'all',
+          speedMode: 'fast',
+          dataSaver: false,
+          weakNetwork: false,
+          adBlockEnabled: true,
+          blockThirdPartyCookies: true,
+          doNotTrack: true,
+          httpsOnly: false,
+          allowLocation: false,
+          allowMediaPerms: false,
+          liveSuggestions: true,
+          autoResumeDownloads: true,
+          maxLiveTabs: 6,
+          theme: 'dark',
+          lang: 'ar'
+        }, loadJSON('flash_settings', {})),
+        bookmarks: loadJSON('flash_bookmarks', DEFAULT_BOOKMARKS),
+        history: loadJSON('flash_history', []),
+        visitCounts: loadJSON('flash_visits', {
+          'https://www.google.com': { title: 'Google', count: 8 },
+          'https://ar.wikipedia.org': { title: 'ويكيبيديا', count: 6 },
+          'https://m.youtube.com': { title: 'YouTube', count: 5 },
+          'https://www.aljazeera.net': { title: 'الجزيرة نت', count: 4 }
+        }),
+        blocklist: loadJSON('flash_blocklist', DEFAULT_BLOCKLIST),
+        downloads: loadJSON('flash_downloads_meta', []),
+        tabs: [],
+        closedTabs: [],
+        activeTabId: null,
+        totalBlocked: 0,
+        activeBookmarkFolder: 'الكل',
+        readerFontSize: 16,
+        readerThemeIdx: 0,
+        currentOfflinePage: null,
+        openModals: new Set(),
+        readyFile: null
+      };
+
+      // ================================================================
+      // 4. UI UTILITIES & TOAST
+      // ================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 0) return 'غير معروف';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+        if (bytes < 1073741824) return (bytes / 1048576).toFixed(2) + ' MB';
+        return (bytes / 1073741824).toFixed(2) + ' GB';
+      }
+
+      function getHostLabel(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch (_) {
+          return url;
+        }
+      }
+
+      function sanitizeFilename(name) {
+        const cleaned = String(name || 'flash_file.bin')
+          .replace(/[\\/:*?"<>|]+/g, '_')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return cleaned || ('flash_file_' + Date.now() + '.bin');
+      }
+
+      window.hideSplash = function () {
+        const sp = document.getElementById('splash-screen');
+        if (sp) sp.classList.add('hidden');
+      };
+
+      // ================================================================
+      // 5. FILE SAVE & SHARE SYSTEM (SECTION 4A — STRICT COMPLIANCE)
+      // ================================================================
+      let __bypassDownloadHook = false;
+
+      function uint8ToBase64(uint8) {
+        let binary = '';
+        const step = 0x8000;
+        for (let i = 0; i < uint8.length; i += step) {
+          const slice = uint8.subarray(i, Math.min(i + step, uint8.length));
+          binary += String.fromCharCode.apply(null, slice);
+        }
+        return btoa(binary);
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const header = parts[0] || '';
+        const body = parts[1] || '';
+        const mimeMatch = header.match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+        if (header.indexOf(';base64') !== -1) {
+          const bin = atob(body);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          return new Blob([arr], { type: mime });
+        }
+        return new Blob([decodeURIComponent(body)], { type: mime });
+      }
+
+      async function interceptAnchorDownload(anchor) {
+        const href = anchor.getAttribute('href') || anchor.href || '';
+        if (!href) return false;
+        const isBlob = href.startsWith('blob:');
+        const isData = href.startsWith('data:');
+        if (!isBlob && !isData) return false;
+
+        const filename = sanitizeFilename(anchor.getAttribute('download') || 'flash_download.bin');
+        try {
+          let blob;
+          if (isData) {
+            blob = dataUrlToBlob(href);
+          } else {
+            const resp = await fetch(href);
+            blob = await resp.blob();
+          }
+          await openFileReadyModal({
+            sourceType: 'blob',
+            blob: blob,
+            filename: filename,
+            size: blob.size,
+            mimeType: blob.type || 'application/octet-stream'
+          });
+          return true;
+        } catch (err) {
+          showToast('تعذر تجهيز الملف للحفظ: ' + (err && err.message ? err.message : err));
+          return false;
+        }
+      }
+
+      // Intercept user clicks on a[download] for blob: and data:
+      document.addEventListener('click', function (e) {
+        if (__bypassDownloadHook) return;
+        const anchor = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+        if (!anchor) return;
+        const href = anchor.getAttribute('href') || anchor.href || '';
+        if (href.startsWith('blob:') || href.startsWith('data:')) {
+          e.preventDefault();
+          e.stopPropagation();
+          interceptAnchorDownload(anchor);
+        }
+      }, true);
+
+      // Intercept programmatic HTMLAnchorElement.prototype.click
+      const originalAnchorClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (!__bypassDownloadHook && this.hasAttribute('download')) {
+          const href = this.getAttribute('href') || this.href || '';
+          if (href.startsWith('blob:') || href.startsWith('data:')) {
+            interceptAnchorDownload(this);
+            return;
+          }
+        }
+        return originalAnchorClick.apply(this, arguments);
+      };
+
+      async function openFileReadyModal(fileSpec) {
+        state.readyFile = Object.assign({
+          savedUri: null,
+          savedDir: null,
+          usedCacheFallback: false
+        }, fileSpec);
+
+        document.getElementById('fr-name').textContent = state.readyFile.filename;
+        document.getElementById('fr-size').textContent = formatBytes(state.readyFile.size);
+        document.getElementById('fr-mime').textContent = state.readyFile.mimeType || 'application/octet-stream';
+
+        const statusEl = document.getElementById('fr-status');
+        statusEl.className = 'status-msg';
+        statusEl.textContent = '';
+        document.getElementById('fr-progress-wrap').style.display = 'none';
+        document.getElementById('fr-progress-fill').style.width = '0%';
+
+        const previewEl = document.getElementById('fr-preview');
+        previewEl.innerHTML = '<span class="list-sub">جارٍ تجهيز المعاينة...</span>';
+
+        openModal('modal-file-ready');
+
+        try {
+          const mime = (state.readyFile.mimeType || '').toLowerCase();
+          if (state.readyFile.sourceType === 'blob' && state.readyFile.blob) {
+            if (mime.startsWith('image/')) {
+              const url = URL.createObjectURL(state.readyFile.blob);
+              previewEl.innerHTML = '<img alt="معاينة الصورة" />';
+              previewEl.querySelector('img').src = url;
+            } else if (mime.startsWith('text/') || mime.includes('json') || mime.includes('xml') || mime.includes('html') || mime.includes('javascript')) {
+              const snippet = await state.readyFile.blob.slice(0, 4096).text();
+              previewEl.innerHTML = '<pre>' + escapeHtml(snippet) + (state.readyFile.size > 4096 ? '\n... (معاينة جزئية)' : '') + '</pre>';
+            } else {
+              previewEl.innerHTML = '<div style="font-size:32px;margin-bottom:6px">📁</div><div class="list-sub">ملف جاهز للحفظ والمشاركة (' + escapeHtml(mime || 'ملف ثنائي') + ')</div>';
+            }
+          } else if (state.readyFile.sourceType === 'nativeDownload' && FlashEngine) {
+            if (mime.startsWith('text/') || mime.includes('json') || mime.includes('html')) {
+              const chunk = await FlashEngine.readDownloadedChunk({ id: state.readyFile.downloadId, offset: 0, length: 4096 });
+              const textPreview = chunk && chunk.base64 ? decodeURIComponent(escape(atob(chunk.base64))) : '';
+              previewEl.innerHTML = '<pre>' + escapeHtml(textPreview) + '</pre>';
+            } else if (mime.startsWith('image/') && state.readyFile.size <= 3 * 1024 * 1024) {
+              const chunk = await FlashEngine.readDownloadedChunk({ id: state.readyFile.downloadId, offset: 0, length: state.readyFile.size });
+              previewEl.innerHTML = '<img alt="معاينة" src="data:' + escapeHtml(mime) + ';base64,' + chunk.base64 + '" />';
+            } else {
+              previewEl.innerHTML = '<div style="font-size:32px;margin-bottom:6px">📦</div><div class="list-sub">ملف مُنزَّل عبر مدير تنزيلات FLASH Browser</div>';
+            }
+          }
+        } catch (err) {
+          previewEl.innerHTML = '<div style="font-size:30px">📄</div><div class="list-sub">معاينة سريعة غير متاحة لهذا النوع</div>';
+        }
+      }
+
+      function setReadyFileStatus(kind, msg) {
+        const el = document.getElementById('fr-status');
+        el.className = 'status-msg show ' + kind;
+        el.textContent = msg;
+      }
+
+      async function saveViaCapacitorChunks(rf) {
+        if (!CapFilesystem) {
+          throw new Error('إضافة Capacitor Filesystem غير متوفرة');
+        }
+        const safeName = sanitizeFilename(rf.filename);
+        let activeDir = 'DOCUMENTS';
+        let activePath = 'FLASH Browser/' + safeName;
+        let usedCacheFallback = false;
+
+        const progWrap = document.getElementById('fr-progress-wrap');
+        const progFill = document.getElementById('fr-progress-fill');
+        const progPct = document.getElementById('fr-progress-pct');
+        const progLabel = document.getElementById('fr-progress-label');
+        progWrap.style.display = 'block';
+
+        const total = rf.size || 0;
+        let offset = 0;
+        let chunkIndex = 0;
+        let savedUri = null;
+
+        while (true) {
+          let b64Chunk = '';
+          let bytesInChunk = 0;
+
+          if (rf.sourceType === 'blob' && rf.blob) {
+            if (offset >= total && chunkIndex > 0) break;
+            const slice = rf.blob.slice(offset, Math.min(offset + CHUNK_SIZE_BYTES, total));
+            const buf = await slice.arrayBuffer();
+            const u8 = new Uint8Array(buf);
+            b64Chunk = uint8ToBase64(u8);
+            bytesInChunk = u8.length;
+          } else if (rf.sourceType === 'nativeDownload' && FlashEngine) {
+            const res = await FlashEngine.readDownloadedChunk({
+              id: rf.downloadId,
+              offset: offset,
+              length: CHUNK_SIZE_BYTES
+            });
+            b64Chunk = res.base64 || '';
+            bytesInChunk = res.bytesRead || 0;
+            if (bytesInChunk === 0 && chunkIndex > 0) break;
+          } else {
+            throw new Error('مصدر الملف غير مدعوم');
+          }
+
+          if (chunkIndex === 0) {
+            try {
+              const writeRes = await CapFilesystem.writeFile({
+                path: activePath,
+                data: b64Chunk,
+                directory: activeDir,
+                recursive: true
+              });
+              savedUri = writeRes && writeRes.uri ? writeRes.uri : null;
+            } catch (firstErr) {
+              // Fallback to CACHE when DOCUMENTS write fails
+              activeDir = 'CACHE';
+              activePath = safeName;
+              usedCacheFallback = true;
+              const cacheRes = await CapFilesystem.writeFile({
+                path: activePath,
+                data: b64Chunk,
+                directory: activeDir,
+                recursive: true
+              });
+              savedUri = cacheRes && cacheRes.uri ? cacheRes.uri : null;
+            }
+          } else {
+            await CapFilesystem.appendFile({
+              path: activePath,
+              data: b64Chunk,
+              directory: activeDir
+            });
+          }
+
+          offset += bytesInChunk;
+          chunkIndex++;
+          const pct = total > 0 ? Math.min(100, Math.round((offset / total) * 100)) : 100;
+          progFill.style.width = pct + '%';
+          progPct.textContent = pct + '%';
+          progLabel.textContent = 'الدفعة ' + chunkIndex + ' (' + formatBytes(offset) + ' / ' + formatBytes(total) + ')';
+
+          if (offset >= total || bytesInChunk === 0) break;
+        }
+
+        if (!savedUri && CapFilesystem.getUri) {
+          const uriRes = await CapFilesystem.getUri({ path: activePath, directory: activeDir });
+          savedUri = uriRes && uriRes.uri ? uriRes.uri : null;
+        }
+
+        rf.savedUri = savedUri;
+        rf.savedDir = activeDir;
+        rf.usedCacheFallback = usedCacheFallback;
+        return { uri: savedUri, dir: activeDir, path: activePath, usedCacheFallback: usedCacheFallback };
+      }
+
+      window.handleReadyFileSave = async function () {
+        const rf = state.readyFile;
+        if (!rf) return;
+        const btn = document.getElementById('btn-fr-save');
+        btn.disabled = true;
+        try {
+          if (isCapacitor && CapFilesystem) {
+            const res = await saveViaCapacitorChunks(rf);
+            if (res.usedCacheFallback) {
+              setReadyFileStatus('warn', 'تعذر الحفظ المباشر في Documents، لذلك تم حفظ الملف مؤقتاً في CACHE. يرجى الضغط على زر «مشاركة» الآن لحفظه في مكان دائم.');
+            } else {
+              setReadyFileStatus('ok', 'تم حفظ الملف بنجاح في: Documents/FLASH Browser/' + sanitizeFilename(rf.filename));
+            }
+          } else {
+            // Outside Capacitor: showSaveFilePicker or native download link
+            const blob = rf.blob || new Blob([''], { type: rf.mimeType });
+            if (typeof window.showSaveFilePicker === 'function') {
+              try {
+                const handle = await window.showSaveFilePicker({ suggestedName: sanitizeFilename(rf.filename) });
+                const writable = await handle.createWritable();
+                await writable.write(blob);
+                await writable.close();
+                setReadyFileStatus('ok', 'تم حفظ الملف بنجاح عبر منتقي ملفات النظام.');
+                return;
+              } catch (pickErr) {
+                if (pickErr && pickErr.name === 'AbortError') {
+                  setReadyFileStatus('warn', 'تم إلغاء اختيار مكان الحفظ.');
+                  return;
+                }
+              }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = sanitizeFilename(rf.filename);
+            document.body.appendChild(a);
+            __bypassDownloadHook = true;
+            try { a.click(); } finally { __bypassDownloadHook = false; }
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            setReadyFileStatus('ok', 'بدأ تنزيل الملف عبر المتصفح.');
+          }
+        } catch (err) {
+          setReadyFileStatus('err', 'فشل حفظ الملف: ' + (err && err.message ? err.message : String(err)));
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      window.handleReadyFileShare = async function () {
+        const rf = state.readyFile;
+        if (!rf) return;
+        const btn = document.getElementById('btn-fr-share');
+        btn.disabled = true;
+        try {
+          if (isCapacitor && CapShare) {
+            if (!rf.savedUri) {
+              await saveViaCapacitorChunks(rf);
+            }
+            if (!rf.savedUri) {
+              throw new Error('لم يتم الحصول على مسار الملف للمشاركة');
+            }
+            await CapShare.share({
+              title: rf.filename,
+              url: rf.savedUri,
+              dialogTitle: 'مشاركة الملف — FLASH Browser'
+            });
+            setReadyFileStatus('ok', 'تم فتح نافذة مشاركة الملف بنجاح.');
+          } else if (navigator.share && rf.blob) {
+            const fileObj = new File([rf.blob], sanitizeFilename(rf.filename), { type: rf.mimeType || 'application/octet-stream' });
+            if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+              await navigator.share({ title: rf.filename, files: [fileObj] });
+              setReadyFileStatus('ok', 'تمت مشاركة الملف بنجاح.');
+            } else {
+              setReadyFileStatus('warn', 'مشاركة الملفات غير مدعومة في هذا المتصفح، استخدم زر «حفظ».');
+            }
+          } else {
+            setReadyFileStatus('warn', 'ميزة مشاركة الملفات غير مدعومة خارج Capacitor في هذا المتصفح.');
+          }
+        } catch (err) {
+          setReadyFileStatus('err', 'فشلت المشاركة: ' + (err && err.message ? err.message : String(err)));
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // ================================================================
+      // 6. NATIVE WEBVIEW SYNC & VISIBILITY CONTROLLER
+      // ================================================================
+      function getActiveTab() {
+        return state.tabs.find(function (t) { return t.id === state.activeTabId; }) || null;
+      }
+
+      function syncNativeWebViewVisibility() {
+        const tab = getActiveTab();
+        const isWebActive = !!(tab && tab.url && tab.url !== 'flash://home');
+        const hasOverlay = state.openModals.size > 0 ||
+          document.getElementById('suggestions-box').classList.contains('open') ||
+          document.getElementById('page-error-box').classList.contains('open') ||
+          !document.getElementById('splash-screen').classList.contains('hidden');
+
+        if (!FlashEngine) return;
+
+        if (!isWebActive || hasOverlay) {
+          FlashEngine.setVisible({ visible: false }).catch(function () {});
+          return;
+        }
+
+        const slot = document.getElementById('viewport-slot');
+        const rect = slot.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+          FlashEngine.setVisible({ visible: false }).catch(function () {});
+          return;
+        }
+        FlashEngine.setBounds({
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          visible: true
+        }).catch(function () {});
+      }
+
+      window.addEventListener('resize', syncNativeWebViewVisibility);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(syncNativeWebViewVisibility, 200);
+      });
+
+      // ================================================================
+      // 7. MODALS MANAGEMENT
+      // ================================================================
+      window.openModal = function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        closeSuggestions();
+        el.classList.add('open');
+        state.openModals.add(id);
+        syncNativeWebViewVisibility();
+
+        if (id === 'modal-tabs') renderTabsModal();
+        if (id === 'modal-downloads') renderDownloadsModal();
+        if (id === 'modal-bookmarks') renderBookmarksModal();
+        if (id === 'modal-history') renderHistoryModal();
+        if (id === 'modal-offline') renderOfflineModal();
+        if (id === 'modal-settings') renderSettingsModal();
+      };
+
+      window.closeModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+        state.openModals.delete(id);
+        syncNativeWebViewVisibility();
+      };
+
+      window.backdropClose = function (e, id) {
+        if (e.target && e.target.id === id) closeModal(id);
+      };
+
+      // ================================================================
+      // 8. SMART URL / SEARCH PARSER & NAVIGATION
+      // ================================================================
+      function looksLikeUrl(raw) {
+        const s = raw.trim();
+        if (!s || /\s/.test(s)) return false;
+        if (/^https?:\/\//i.test(s)) return true;
+        if (/^localhost(:\d+)?(\/.*)?$/i.test(s)) return true;
+        if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?(\/.*)?$/.test(s)) return true;
+        return /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/.*)?$/.test(s);
+      }
+
+      function buildTargetUrl(input) {
+        const trimmed = input.trim();
+        if (!trimmed) return null;
+        if (looksLikeUrl(trimmed)) {
+          if (/^https?:\/\//i.test(trimmed)) return trimmed;
+          return 'https://' + trimmed;
+        }
+        const eng = SEARCH_ENGINES[state.settings.defaultEngine] || SEARCH_ENGINES.google;
+        const vert = state.settings.vertical || 'all';
+        const template = eng[vert] || eng.all;
+        return template.replace('{q}', encodeURIComponent(trimmed));
+      }
+
+      function recordHistory(url, title, type, queryText) {
+        const tab = getActiveTab();
+        if (tab && tab.incognito) return;
+        const item = {
+          id: 'h-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          url: url,
+          title: title || getHostLabel(url),
+          type: type || 'visit',
+          query: queryText || '',
+          ts: Date.now()
+        };
+        state.history.unshift(item);
+        if (state.history.length > 300) state.history.length = 300;
+        saveJSON('flash_history', state.history);
+
+        if (type === 'visit' && /^https?:\/\//i.test(url)) {
+          try {
+            const origin = new URL(url).origin;
+            const prev = state.visitCounts[origin] || { title: title || getHostLabel(origin), count: 0 };
+            prev.count += 1;
+            if (title) prev.title = title;
+            state.visitCounts[origin] = prev;
+            saveJSON('flash_visits', state.visitCounts);
+            renderHomeShortcuts();
+          } catch (_) {}
+        }
+      }
+
+      async function navigateToInput(rawInput) {
+        const input = (rawInput || '').trim();
+        if (!input) return;
+        closeSuggestions();
+        document.getElementById('omnibox-input').blur();
+
+        const isUrl = looksLikeUrl(input);
+        let url = buildTargetUrl(input);
+        if (!url) return;
+        if (state.settings.httpsOnly && url.startsWith('http://')) {
+          url = 'https://' + url.slice(7);
+        }
+
+        const tab = getActiveTab();
+        if (!tab) return;
+
+        tab.url = url;
+        tab.title = isUrl ? getHostLabel(url) : ('بحث: ' + input);
+        tab.loading = true;
+        tab.progress = 15;
+        tab.error = null;
+
+        if (!isUrl) {
+          recordHistory(url, 'بحث: ' + input, 'search', input);
+        } else {
+          recordHistory(url, tab.title, 'visit', '');
+        }
+
+        renderChrome();
+        document.getElementById('page-error-box').classList.remove('open');
+
+        if (FlashEngine) {
+          try {
+            await FlashEngine.openTab({ tabId: tab.id, url: url, incognito: tab.incognito });
+            syncNativeWebViewVisibility();
+          } catch (err) {
+            showPageError('تعذر تشغيل محرك التصفح', err && err.message ? err.message : String(err));
+          }
+        } else {
+          // Web preview fallback
+          const banner = document.getElementById('fallback-banner');
+          const iframe = document.getElementById('fallback-iframe');
+          const placeholder = document.getElementById('native-placeholder');
+          banner.style.display = 'flex';
+          placeholder.style.display = 'none';
+          iframe.style.display = 'block';
+          document.getElementById('btn-open-external').onclick = function () {
+            window.open(url, '_blank', 'noopener');
+          };
+          iframe.src = url;
+          tab.loading = false;
+          tab.progress = 100;
+          renderChrome();
+        }
+      }
+
+      function showPageError(title, detail) {
+        document.getElementById('err-title').textContent = title || 'تعذر تحميل الصفحة';
+        document.getElementById('err-detail').textContent = detail || 'تحقق من الشبكة وحاول مرة أخرى.';
+        document.getElementById('page-error-box').classList.add('open');
+        syncNativeWebViewVisibility();
+      }
+
+      // ================================================================
+      // 9. TABS MANAGEMENT (OPEN, SWITCH, CLOSE, RESTORE, INCOGNITO)
+      // ================================================================
+      function createNewTab(incognito, initialUrl) {
+        const id = 'tab-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        const tab = {
+          id: id,
+          url: initialUrl || 'flash://home',
+          title: incognito ? 'تبويب خفي جديد' : 'الصفحة الرئيسية',
+          incognito: !!incognito,
+          canGoBack: false,
+          canGoForward: false,
+          loading: false,
+          progress: 0,
+          blockedCount: 0
+        };
+        state.tabs.push(tab);
+        switchToTab(id);
+        if (initialUrl && initialUrl !== 'flash://home') {
+          navigateToInput(initialUrl);
+        }
+        return tab;
+      }
+      window.createNewTab = createNewTab;
+
+      async function switchToTab(tabId) {
+        const tab = state.tabs.find(function (t) { return t.id === tabId; });
+        if (!tab) return;
+        state.activeTabId = tabId;
+        document.body.classList.toggle('incognito-active', !!tab.incognito);
+        document.getElementById('page-error-box').classList.remove('open');
+
+        if (FlashEngine && tab.url && tab.url !== 'flash://home') {
+          try {
+            const info = await FlashEngine.switchTab({ tabId: tab.id });
+            if (info && info.exists) {
+              if (info.url) tab.url = info.url;
+              if (info.title) tab.title = info.title;
+              tab.canGoBack = !!info.canGoBack;
+              tab.canGoForward = !!info.canGoForward;
+              tab.blockedCount = info.blockedCount || 0;
+            } else {
+              // Tab was hibernated for RAM/battery saving: restore seamlessly
+              await FlashEngine.openTab({ tabId: tab.id, url: tab.url, incognito: tab.incognito });
+            }
+          } catch (_) {}
+        } else if (!FlashEngine && tab.url && tab.url !== 'flash://home') {
+          document.getElementById('fallback-iframe').src = tab.url;
+        }
+        renderChrome();
+        syncNativeWebViewVisibility();
+      }
+      window.switchToTab = switchToTab;
+
+      window.closeTabById = async function (tabId) {
+        const idx = state.tabs.findIndex(function (t) { return t.id === tabId; });
+        if (idx === -1) return;
+        const removed = state.tabs.splice(idx, 1)[0];
+        if (!removed.incognito && removed.url !== 'flash://home') {
+          state.closedTabs.unshift({ url: removed.url, title: removed.title });
+          if (state.closedTabs.length > 15) state.closedTabs.length = 15;
+        }
+        if (FlashEngine) {
+          FlashEngine.closeTab({ tabId: tabId }).catch(function () {});
+        }
+        if (state.tabs.length === 0) {
+          createNewTab(false);
+        } else if (state.activeTabId === tabId) {
+          const next = state.tabs[Math.max(0, idx - 1)];
+          await switchToTab(next.id);
+        }
+        renderTabsModal();
+        renderChrome();
+      };
+
+      window.restoreClosedTab = function () {
+        if (state.closedTabs.length === 0) return;
+        const last = state.closedTabs.shift();
+        createNewTab(false, last.url);
+        closeModal('modal-tabs');
+        showToast('تمت استعادة التبويب: ' + last.title);
+      };
+
+      window.closeAllTabs = async function () {
+        for (const t of state.tabs) {
+          if (FlashEngine) FlashEngine.closeTab({ tabId: t.id }).catch(function () {});
+        }
+        state.tabs = [];
+        createNewTab(false);
+        renderTabsModal();
+        showToast('تم إغلاق جميع التبويبات');
+      };
+
+      window.goHomeTab = function () {
+        const tab = getActiveTab();
+        if (!tab) return;
+        tab.url = 'flash://home';
+        tab.title = tab.incognito ? 'تبويب خفي' : 'الصفحة الرئيسية';
+        tab.loading = false;
+        tab.progress = 0;
+        document.getElementById('page-error-box').classList.remove('open');
+        if (FlashEngine) FlashEngine.setVisible({ visible: false }).catch(function () {});
+        renderChrome();
+      };
+
+      window.navBack = async function () {
+        const tab = getActiveTab();
+        if (!tab || tab.url === 'flash://home') return;
+        if (FlashEngine) {
+          const r = await FlashEngine.goBack({ tabId: tab.id });
+          if (!r || !r.moved) goHomeTab();
+        } else {
+          goHomeTab();
+        }
+      };
+
+      window.navForward = async function () {
+        const tab = getActiveTab();
+        if (!tab || !FlashEngine) return;
+        await FlashEngine.goForward({ tabId: tab.id });
+      };
+
+      window.reloadActiveTab = async function () {
+        const tab = getActiveTab();
+        if (!tab) return;
+        if (tab.url === 'flash://home') {
+          renderHomeShortcuts();
+          showToast('تم تحديث الصفحة الرئيسية');
+          return;
+        }
+        document.getElementById('page-error-box').classList.remove('open');
+        if (FlashEngine) {
+          if (tab.loading) {
+            await FlashEngine.stopLoading({ tabId: tab.id });
+            tab.loading = false;
+          } else {
+            tab.loading = true;
+            await FlashEngine.reload({ tabId: tab.id });
+          }
+          renderChrome();
+          syncNativeWebViewVisibility();
+        } else {
+          const iframe = document.getElementById('fallback-iframe');
+          iframe.src = tab.url;
+        }
+      };
+
+      window.loadCurrentTabImages = async function () {
+        const tab = getActiveTab();
+        if (!tab || tab.url === 'flash://home') return;
+        if (FlashEngine) {
+          await FlashEngine.loadImagesNow({ tabId: tab.id });
+          showToast('تم تفعيل تحميل الصور لهذه الصفحة');
+        }
+      };
+
+      // ================================================================
+      // 10. SPEED MODES, SETTINGS & NATIVE CONFIG SYNC
+      // ================================================================
+      async function syncNativeConfig() {
+        if (!FlashEngine) return;
+        try {
+          await FlashEngine.updateConfig({
+            speedMode: state.settings.speedMode,
+            dataSaver: state.settings.dataSaver,
+            weakNetwork: state.settings.weakNetwork,
+            adBlockEnabled: state.settings.adBlockEnabled,
+            doNotTrack: state.settings.doNotTrack,
+            httpsOnly: state.settings.httpsOnly,
+            blockThirdPartyCookies: state.settings.blockThirdPartyCookies,
+            allowLocation: state.settings.allowLocation,
+            allowMediaPerms: state.settings.allowMediaPerms,
+            maxLiveTabs: state.settings.maxLiveTabs
+          });
+          await FlashEngine.setBlocklist({ domains: state.blocklist });
+        } catch (_) {}
+      }
+
+      window.updateSetting = function (key, val) {
+        state.settings[key] = val;
+        saveJSON('flash_settings', state.settings);
+        applyThemeAndLang();
+        syncNativeConfig();
+        renderChrome();
+        renderHomeModes();
+      };
+
+      window.setSpeedPreset = function (mode) {
+        state.settings.speedMode = mode;
+        saveJSON('flash_settings', state.settings);
+        syncNativeConfig();
+        renderChrome();
+        renderHomeModes();
+        showToast(mode === 'extreme' ? 'تم تفعيل وضع EXTREME MODE فائق الخفة' : 'تم تفعيل وضع FAST MODE');
+      };
+
+      window.toggleQuickFlag = function (key) {
+        state.settings[key] = !state.settings[key];
+        saveJSON('flash_settings', state.settings);
+        syncNativeConfig();
+        renderChrome();
+        renderHomeModes();
+        if (key === 'dataSaver') {
+          showToast(state.settings.dataSaver ? 'تم تفعيل وضع توفير البيانات DATA SAVER' : 'تم إيقاف توفير البيانات');
+        } else if (key === 'weakNetwork') {
+          showToast(state.settings.weakNetwork ? 'تم تفعيل وضع الإنترنت الضعيف WEAK NETWORK' : 'تم إيقاف وضع الإنترنت الضعيف');
+        }
+      };
+
+      window.enableWeakNetworkQuick = function () {
+        state.settings.weakNetwork = true;
+        state.settings.dataSaver = true;
+        saveJSON('flash_settings', state.settings);
+        syncNativeConfig();
+        renderChrome();
+        renderHomeModes();
+        showToast('تم تفعيل وضع الإنترنت الضعيف (النصوص والكاش أولاً)');
+      };
+
+      window.cycleQuickMode = function () {
+        if (state.settings.weakNetwork) {
+          state.settings.weakNetwork = false;
+          state.settings.speedMode = 'fast';
+          state.settings.dataSaver = false;
+        } else if (state.settings.speedMode === 'fast' && !state.settings.dataSaver) {
+          state.settings.speedMode = 'extreme';
+        } else if (state.settings.speedMode === 'extreme') {
+          state.settings.speedMode = 'fast';
+          state.settings.dataSaver = true;
+        } else {
+          state.settings.weakNetwork = true;
+        }
+        saveJSON('flash_settings', state.settings);
+        syncNativeConfig();
+        renderChrome();
+        renderHomeModes();
+      };
+
+      function applyThemeAndLang() {
+        document.body.classList.toggle('light-theme', state.settings.theme === 'light');
+        const lang = state.settings.lang === 'en' ? 'en' : 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.getElementById('omnibox-input').placeholder = dict.placeholder;
+      }
+
+      // ================================================================
+      // 11. BOOKMARKS, HISTORY, READER MODE, OFFLINE PAGES, TRANSLATE
+      // ================================================================
+      function isUrlBookmarked(url) {
+        return state.bookmarks.some(function (b) { return b.url === url; });
+      }
+
+      window.toggleCurrentBookmark = function () {
+        const tab = getActiveTab();
+        if (!tab || !tab.url || tab.url === 'flash://home') {
+          openModal('modal-bookmarks');
+          return;
+        }
+        const idx = state.bookmarks.findIndex(function (b) { return b.url === tab.url; });
+        if (idx !== -1) {
+          state.bookmarks.splice(idx, 1);
+          showToast('تمت إزالة الموقع من المفضلة');
+        } else {
+          state.bookmarks.unshift({
+            id: 'bm-' + Date.now(),
+            title: tab.title || getHostLabel(tab.url),
+            url: tab.url,
+            folder: 'عام'
+          });
+          showToast('تمت إضافة الموقع إلى المفضلة ⭐');
+        }
+        saveJSON('flash_bookmarks', state.bookmarks);
+        renderHomeShortcuts();
+        renderChrome();
+      };
+
+      window.addBookmarkFromForm = function () {
+        const title = document.getElementById('bm-title').value.trim();
+        let url = document.getElementById('bm-url').value.trim();
+        const folder = document.getElementById('bm-folder').value || 'عام';
+        if (!url) { showToast('أدخل رابط الموقع أولاً'); return; }
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        state.bookmarks.unshift({
+          id: 'bm-' + Date.now(),
+          title: title || getHostLabel(url),
+          url: url,
+          folder: folder
+        });
+        saveJSON('flash_bookmarks', state.bookmarks);
+        document.getElementById('bm-title').value = '';
+        document.getElementById('bm-url').value = '';
+        renderBookmarksModal();
+        renderHomeShortcuts();
+        showToast('تم حفظ الموقع في المفضلة');
+      };
+
+      window.deleteBookmark = function (id) {
+        state.bookmarks = state.bookmarks.filter(function (b) { return b.id !== id; });
+        saveJSON('flash_bookmarks', state.bookmarks);
+        renderBookmarksModal();
+        renderHomeShortcuts();
+      };
+
+      window.exportBookmarksJson = function () {
+        const data = JSON.stringify({ app: 'FLASH Browser', exportedAt: new Date().toISOString(), bookmarks: state.bookmarks }, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'FLASH-Browser-Bookmarks.json';
+        a.click();
+      };
+
+      window.clearAllHistory = function () {
+        state.history = [];
+        saveJSON('flash_history', []);
+        renderHistoryModal();
+        showToast('تم مسح سجل التصفح والبحث بالكامل');
+      };
+
+      window.deleteHistoryItem = function (id) {
+        state.history = state.history.filter(function (h) { return h.id !== id; });
+        saveJSON('flash_history', state.history);
+        renderHistoryModal();
+      };
+
+      window.shareCurrentPage = async function () {
+        const tab = getActiveTab();
+        const url = (tab && tab.url && tab.url !== 'flash://home') ? tab.url : 'https://github.com/abdooleprince27-dotcom/browser-';
+        const title = (tab && tab.title) ? tab.title : 'FLASH Browser';
+        try {
+          if (isCapacitor && CapShare) {
+            await CapShare.share({ title: title, text: title, url: url, dialogTitle: 'مشاركة عبر FLASH Browser' });
+          } else if (navigator.share) {
+            await navigator.share({ title: title, url: url });
+          } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(url);
+            showToast('تم نسخ الرابط إلى الحافظة');
+          } else {
+            showToast(url);
+          }
+        } catch (err) {
+          showToast('لم تكتمل المشاركة: ' + (err && err.message ? err.message : ''));
+        }
+      };
+
+      window.openReaderMode = async function () {
+        const tab = getActiveTab();
+        if (!tab || !tab.url || tab.url === 'flash://home') {
+          showToast('افتح مقالاً أو صفحة ويب أولاً لتفعيل وضع القراءة');
+          return;
+        }
+        const container = document.getElementById('reader-content');
+        container.innerHTML = '<div class="muted-empty">جارٍ استخراج نص المقال النظيف...</div>';
+        openModal('modal-reader');
+
+        if (FlashEngine) {
+          try {
+            const res = await FlashEngine.extractReader({ tabId: tab.id });
+            let parsed = null;
+            if (res && res.raw) {
+              const first = JSON.parse(res.raw);
+              parsed = typeof first === 'string' ? JSON.parse(first) : first;
+            }
+            if (parsed && parsed.paragraphs && parsed.paragraphs.length > 0) {
+              let html = '<h2 style="margin-top:0">' + escapeHtml(parsed.title || tab.title) + '</h2>';
+              html += '<div style="font-size:12px;opacity:0.7;margin-bottom:14px">' + escapeHtml(getHostLabel(parsed.url || tab.url)) + '</div>';
+              parsed.paragraphs.forEach(function (p) {
+                const tag = (p.tag === 'h1' || p.tag === 'h2' || p.tag === 'h3') ? 'h3' : (p.tag === 'blockquote' ? 'blockquote' : 'p');
+                html += '<' + tag + '>' + escapeHtml(p.text) + '</' + tag + '>';
+              });
+              container.innerHTML = html;
+              container.style.fontSize = state.readerFontSize + 'px';
+              return;
+            }
+            container.innerHTML = '<div class="muted-empty">لم يتم العثور على نص مقالي كافٍ في هذه الصفحة.</div>';
+          } catch (err) {
+            container.innerHTML = '<div class="muted-empty">تعذر استخراج المقال: ' + escapeHtml(err && err.message ? err.message : err) + '</div>';
+          }
+        } else {
+          container.innerHTML = '<h2 style="margin-top:0">' + escapeHtml(tab.title) + '</h2><p>وضع القراءة يستخرج محتوى المقال مباشرة من Android WebView داخل تطبيق APK (بسبب سياسة CORS في المتصفح الخارجي، يتعذر قراءة DOM للمواقع الخارجية داخل iframe).</p>';
+        }
+      };
+
+      window.adjustReaderFont = function (delta) {
+        state.readerFontSize = Math.max(12, Math.min(28, state.readerFontSize + delta));
+        document.getElementById('reader-content').style.fontSize = state.readerFontSize + 'px';
+      };
+
+      window.cycleReaderTheme = function () {
+        const themes = ['reader-dark', 'reader-sepia', 'reader-light'];
+        state.readerThemeIdx = (state.readerThemeIdx + 1) % themes.length;
+        const el = document.getElementById('reader-content');
+        el.className = themes[state.readerThemeIdx];
+      };
+
+      window.translateCurrentPage = function () {
+        const tab = getActiveTab();
+        if (!tab || !tab.url || tab.url === 'flash://home') {
+          showToast('افتح صفحة ويب أولاً لترجمتها');
+          return;
+        }
+        const targetLang = state.settings.lang === 'en' ? 'en' : 'ar';
+        const translateUrl = 'https://translate.google.com/translate?sl=auto&tl=' + targetLang + '&u=' + encodeURIComponent(tab.url);
+        navigateToInput(translateUrl);
+        showToast('جارٍ فتح ترجمة الصفحة عبر Google Translate...');
+      };
+
+      window.saveCurrentPageOffline = async function () {
+        const tab = getActiveTab();
+        if (!tab || !tab.url || tab.url === 'flash://home') {
+          showToast('افتح صفحة ويب أولاً لحفظها للقراءة دون إنترنت');
+          return;
+        }
+        showToast('جارٍ حفظ الصفحة للقراءة دون إنترنت...');
+        let title = tab.title || getHostLabel(tab.url);
+        let excerpt = tab.url;
+        let htmlContent = '';
+
+        if (FlashEngine) {
+          try {
+            const res = await FlashEngine.capturePageSnapshot({ tabId: tab.id });
+            if (res && res.raw) {
+              const first = JSON.parse(res.raw);
+              const parsed = typeof first === 'string' ? JSON.parse(first) : first;
+              if (parsed) {
+                title = parsed.title || title;
+                excerpt = parsed.excerpt || excerpt;
+                htmlContent = parsed.html || '';
+              }
+            }
+          } catch (err) {
+            showToast('تعذر التقاط محتوى الصفحة: ' + (err && err.message ? err.message : err));
+            return;
+          }
+        }
+        if (!htmlContent) {
+          htmlContent = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>' + escapeHtml(title) +
+            '</title></head><body style="font-family:sans-serif;padding:18px;line-height:1.7"><h2>' + escapeHtml(title) +
+            '</h2><p>الرابط الأصلي: <a href="' + escapeHtml(tab.url) + '">' + escapeHtml(tab.url) +
+            '</a></p><p>تم حفظ هذه الإشارة المرجعية في وضع معاينة الويب؛ داخل APK يتم حفظ كامل نص ومحتوى الصفحة الحقيقية.</p></body></html>';
+        }
+
+        const pageRecord = {
+          id: 'off-' + Date.now(),
+          title: title,
+          url: tab.url,
+          excerpt: excerpt,
+          html: htmlContent,
+          size: new Blob([htmlContent]).size,
+          savedAt: Date.now()
+        };
+        await OfflineDB.put(pageRecord);
+        showToast('تم حفظ الصفحة للقراءة دون إنترنت ✓');
+      };
+
+      window.openOfflinePage = async function (id) {
+        const pages = await OfflineDB.getAll();
+        const found = pages.find(function (p) { return p.id === id; });
+        if (!found) return;
+        state.currentOfflinePage = found;
+        document.getElementById('offline-viewer-title').textContent = found.title;
+        document.getElementById('offline-viewer-frame').srcdoc = found.html;
+        closeModal('modal-offline');
+        openModal('modal-offline-viewer');
+      };
+
+      window.exportCurrentOfflineHtml = function () {
+        if (!state.currentOfflinePage) return;
+        const blob = new Blob([state.currentOfflinePage.html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = sanitizeFilename(state.currentOfflinePage.title + '.html');
+        a.click();
+      };
+
+      window.deleteOfflinePage = async function (id) {
+        await OfflineDB.remove(id);
+        renderOfflineModal();
+        showToast('تم حذف الصفحة المحفوظة');
+      };
+
+      // ================================================================
+      // 12. VOICE SEARCH & VISUAL SEARCH
+      // ================================================================
+      window.startVoiceSearch = async function () {
+        const lang = state.settings.lang === 'en' ? 'en-US' : 'ar-SA';
+        if (FlashEngine) {
+          try {
+            const res = await FlashEngine.startVoiceSearch({ lang: lang });
+            if (res && res.text) {
+              document.getElementById('omnibox-input').value = res.text;
+              navigateToInput(res.text);
+            }
+          } catch (err) {
+            showToast(err && err.message ? err.message : 'تعذر تشغيل البحث الصوتي');
+          }
+          return;
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('البحث الصوتي يتطلب متصفحاً داعماً أو تطبيق APK على الهاتف');
+          return;
+        }
+        try {
+          const recog = new SR();
+          recog.lang = lang;
+          recog.interimResults = false;
+          showToast('🎙️ تحدث الآن للبحث...');
+          recog.onresult = function (ev) {
+            const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+            if (spoken) {
+              document.getElementById('omnibox-input').value = spoken;
+              navigateToInput(spoken);
+            }
+          };
+          recog.onerror = function (ev) { showToast('خطأ في البحث الصوتي: ' + ev.error); };
+          recog.start();
+        } catch (err) {
+          showToast('تعذر بدء البحث الصوتي: ' + err.message);
+        }
+      };
+
+      window.previewVisualFile = function (input) {
+        const file = input.files && input.files[0];
+        const box = document.getElementById('visual-preview');
+        if (!file) { box.style.display = 'none'; return; }
+        const url = URL.createObjectURL(file);
+        box.style.display = 'block';
+        box.innerHTML = '<img src="' + url + '" alt="صورة البحث" /><div class="list-sub" style="margin-top:6px">' + escapeHtml(file.name) + ' (' + formatBytes(file.size) + ')</div>';
+      };
+
+      window.openVisualEngine = function (engine) {
+        closeModal('modal-visual');
+        const url = engine === 'yandex' ? 'https://yandex.com/images/' : 'https://lens.google.com/';
+        navigateToInput(url);
+      };
+
+      // ================================================================
+      // 13. DOWNLOAD MANAGER (NATIVE PAUSE/RESUME + PROGRESS + FILE READY)
+      // ================================================================
+      function persistDownloads() {
+        saveJSON('flash_downloads_meta', state.downloads.slice(0, 60));
+        const activeCount = state.downloads.filter(function (d) { return d.status === 'downloading'; }).length;
+        const badge = document.getElementById('dl-count-badge');
+        if (activeCount > 0) {
+          badge.style.display = 'inline-block';
+          badge.textContent = String(activeCount);
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      window.startManualDownload = function () {
+        const input = document.getElementById('manual-dl-url');
+        const url = input.value.trim();
+        if (!url || !/^https?:\/\//i.test(url)) {
+          showToast('أدخل رابطاً يبدأ بـ http:// أو https://');
+          return;
+        }
+        input.value = '';
+        enqueueDownload(url, '', 'application/octet-stream');
+      };
+
+      async function enqueueDownload(url, filename, mimeType) {
+        const id = 'dl-' + Date.now();
+        const guessed = filename || sanitizeFilename(url.split('/').pop().split('?')[0] || ('file_' + Date.now()));
+        const item = {
+          id: id,
+          url: url,
+          filename: guessed,
+          mimeType: mimeType || 'application/octet-stream',
+          status: 'downloading',
+          downloadedBytes: 0,
+          totalBytes: -1,
+          speedBps: 0,
+          percent: 0,
+          resumable: false,
+          error: null
+        };
+        state.downloads.unshift(item);
+        persistDownloads();
+        renderDownloadsModal();
+
+        if (FlashEngine) {
+          try {
+            await FlashEngine.startDownload({ id: id, url: url, filename: guessed, resume: false });
+            showToast('بدأ التنزيل: ' + guessed);
+          } catch (err) {
+            item.status = 'error';
+            item.error = err && err.message ? err.message : String(err);
+            persistDownloads();
+            renderDownloadsModal();
+          }
+        } else {
+          // Browser fallback download
+          try {
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const blob = await resp.blob();
+            item.status = 'completed';
+            item.downloadedBytes = blob.size;
+            item.totalBytes = blob.size;
+            item.percent = 100;
+            item.mimeType = blob.type || item.mimeType;
+            persistDownloads();
+            renderDownloadsModal();
+            openFileReadyModal({
+              sourceType: 'blob',
+              blob: blob,
+              filename: item.filename,
+              size: blob.size,
+              mimeType: item.mimeType
+            });
+          } catch (err) {
+            item.status = 'error';
+            item.error = 'قيود CORS في معاينة الويب (داخل APK يعمل التنزيل الأصلي لأي رابط): ' + (err && err.message ? err.message : err);
+            persistDownloads();
+            renderDownloadsModal();
+          }
+        }
+      }
+
+      window.pauseDownloadTask = async function (id) {
+        if (FlashEngine) await FlashEngine.pauseDownload({ id: id });
+      };
+
+      window.resumeDownloadTask = async function (id) {
+        const item = state.downloads.find(function (d) { return d.id === id; });
+        if (!item || !FlashEngine) return;
+        item.status = 'downloading';
+        item.error = null;
+        renderDownloadsModal();
+        await FlashEngine.startDownload({
+          id: item.id,
+          url: item.url,
+          filename: item.filename,
+          resume: !!state.settings.autoResumeDownloads
+        });
+      };
+
+      window.cancelDownloadTask = async function (id) {
+        if (FlashEngine) await FlashEngine.cancelDownload({ id: id });
+        state.downloads = state.downloads.filter(function (d) { return d.id !== id; });
+        persistDownloads();
+        renderDownloadsModal();
+      };
+
+      window.openCompletedDownload = function (id) {
+        const item = state.downloads.find(function (d) { return d.id === id; });
+        if (!item) return;
+        closeModal('modal-downloads');
+        openFileReadyModal({
+          sourceType: 'nativeDownload',
+          downloadId: item.id,
+          filename: item.filename,
+          size: item.downloadedBytes || item.totalBytes || 0,
+          mimeType: item.mimeType || 'application/octet-stream'
+        });
+      };
+
+      window.exportSessionReportFile = function () {
+        const report = [
+          'FLASH Browser (متصفح البرق) — تقرير الجلسة',
+          '=========================================',
+          'التاريخ: ' + new Date().toLocaleString('ar'),
+          'محرك البحث الافتراضي: ' + state.settings.defaultEngine,
+          'وضع السرعة: ' + state.settings.speedMode,
+          'توفير البيانات: ' + (state.settings.dataSaver ? 'مفعّل' : 'متوقف'),
+          'وضع الإنترنت الضعيف: ' + (state.settings.weakNetwork ? 'مفعّل' : 'متوقف'),
+          'الإعلانات والمتعقبات المحجوبة: ' + state.totalBlocked,
+          'عدد التبويبات المفتوحة: ' + state.tabs.length,
+          'عدد المواقع المفضلة: ' + state.bookmarks.length,
+          'عدد عناصر السجل: ' + state.history.length
+        ].join('\n');
+        const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'FLASH-Browser-Report.txt';
+        a.click();
+      };
+
+      // ================================================================
+      // 14. BLOCKLIST & DATA CLEARING
+      // ================================================================
+      window.addCustomBlockDomain = function () {
+        const input = document.getElementById('custom-block-domain');
+        const dom = input.value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+        if (!dom || !dom.includes('.')) {
+          showToast('أدخل اسم نطاق صحيحاً مثل ads.example.com');
+          return;
+        }
+        if (!state.blocklist.includes(dom)) {
+          state.blocklist.push(dom);
+          saveJSON('flash_blocklist', state.blocklist);
+          syncNativeConfig();
+        }
+        input.value = '';
+        renderSettingsModal();
+        showToast('تمت إضافة النطاق إلى قائمة الحجب: ' + dom);
+      };
+
+      window.resetDefaultBlocklist = function () {
+        state.blocklist = DEFAULT_BLOCKLIST.slice();
+        saveJSON('flash_blocklist', state.blocklist);
+        syncNativeConfig();
+        renderSettingsModal();
+        showToast('تمت استعادة قائمة الحجب الافتراضية');
+      };
+
+      window.updateBlocklistFromUrl = async function () {
+        const url = document.getElementById('blocklist-url').value.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          showToast('أدخل رابط قائمة نصية يبدأ بـ https://');
+          return;
+        }
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const text = await resp.text();
+          const lines = text.split(/\r?\n/);
+          let added = 0;
+          lines.forEach(function (line) {
+            const clean = line.trim().toLowerCase();
+            if (!clean || clean.startsWith('#') || clean.startsWith('!')) return;
+            const parts = clean.split(/\s+/);
+            const candidate = parts.length > 1 ? parts[1] : parts[0];
+            if (candidate && candidate.includes('.') && !candidate.includes('/') && !state.blocklist.includes(candidate)) {
+              state.blocklist.push(candidate);
+              added++;
+            }
+          });
+          if (state.blocklist.length > 5000) state.blocklist.length = 5000;
+          saveJSON('flash_blocklist', state.blocklist);
+          syncNativeConfig();
+          renderSettingsModal();
+          showToast('تم تحديث قائمة الحجب (+' + added + ' نطاق)');
+        } catch (err) {
+          showToast('فشل تحديث قائمة الحجب: ' + (err && err.message ? err.message : err));
+        }
+      };
+
+      window.clearCacheAction = async function () {
+        if (FlashEngine) await FlashEngine.clearBrowsingData({ cache: true, cookies: false, storage: false });
+        showToast('تم مسح التخزين المؤقت بنجاح');
+      };
+
+      window.clearCookiesAction = async function () {
+        if (FlashEngine) await FlashEngine.clearBrowsingData({ cache: false, cookies: true, storage: false });
+        showToast('تم مسح ملفات تعريف الارتباط (Cookies)');
+      };
+
+      window.clearAllBrowserData = async function () {
+        if (FlashEngine) await FlashEngine.clearBrowsingData({ cache: true, cookies: true, storage: true });
+        state.history = [];
+        saveJSON('flash_history', []);
+        await OfflineDB.clear();
+        showToast('تم مسح الكاش والكوكيز والسجل والصفحات المحفوظة');
+      };
+
+      // ================================================================
+      // 15. AUTOCOMPLETE & LIVE SUGGESTIONS
+      // ================================================================
+      let sugTimer = null;
+      const omniboxInput = document.getElementById('omnibox-input');
+      const sugBox = document.getElementById('suggestions-box');
+
+      function closeSuggestions() {
+        sugBox.classList.remove('open');
+        sugBox.innerHTML = '';
+        syncNativeWebViewVisibility();
+      }
+
+      async function updateSuggestions(query) {
+        const q = query.trim();
+        document.getElementById('btn-clear-input').style.display = q ? 'inline-flex' : 'none';
+        if (!q) {
+          closeSuggestions();
+          return;
+        }
+
+        const results = [];
+        const lower = q.toLowerCase();
+
+        // 1. Direct navigation suggestion
+        if (looksLikeUrl(q)) {
+          results.push({ label: q, sub: 'فتح الموقع مباشرة', badge: 'رابط', action: q });
+        } else {
+          const engName = (SEARCH_ENGINES[state.settings.defaultEngine] || SEARCH_ENGINES.google).name;
+          results.push({ label: q, sub: 'بحث عبر ' + engName, badge: 'بحث', action: q });
+        }
+
+        // 2. Local bookmarks & history matches
+        state.bookmarks.forEach(function (b) {
+          if (results.length < 7 && (b.title.toLowerCase().includes(lower) || b.url.toLowerCase().includes(lower))) {
+            results.push({ label: b.title, sub: b.url, badge: 'مفضلة', action: b.url });
+          }
+        });
+        state.history.forEach(function (h) {
+          if (results.length < 9 && (h.title.toLowerCase().includes(lower) || h.url.toLowerCase().includes(lower))) {
+            if (!results.some(function (r) { return r.action === h.url; })) {
+              results.push({ label: h.title, sub: h.url, badge: 'سجل', action: h.url });
+            }
+          }
+        });
+
+        renderSuggestionsList(results);
+
+        // 3. Live remote suggestions inside APK via native HTTP (no CORS issues)
+        if (state.settings.liveSuggestions && navigator.onLine && FlashEngine && !looksLikeUrl(q)) {
+          clearTimeout(sugTimer);
+          sugTimer = setTimeout(async function () {
+            try {
+              const res = await FlashEngine.fetchSuggestions({ query: q });
+              if (res && Array.isArray(res.suggestions) && omniboxInput.value.trim() === q) {
+                res.suggestions.forEach(function (s) {
+                  if (!results.some(function (r) { return r.action === s; })) {
+                    results.push({ label: s, sub: 'اقتراح بحث مباشر', badge: 'اقتراح', action: s });
+                  }
+                });
+                renderSuggestionsList(results.slice(0, 10));
+              }
+            } catch (_) {}
+          }, 260);
+        }
+      }
+
+      function renderSuggestionsList(items) {
+        if (!items.length) { closeSuggestions(); return; }
+        sugBox.innerHTML = items.map(function (it, idx) {
+          return '<div class="sug-item" data-idx="' + idx + '">' +
+            '<span class="sug-badge">' + escapeHtml(it.badge) + '</span>' +
+            '<div style="flex:1;min-width:0">' +
+            '<div class="sug-text">' + escapeHtml(it.label) + '</div>' +
+            '<div class="sug-sub">' + escapeHtml(it.sub) + '</div>' +
+            '</div></div>';
+        }).join('');
+        sugBox.querySelectorAll('.sug-item').forEach(function (node) {
+          node.addEventListener('click', function () {
+            const idx = Number(node.getAttribute('data-idx'));
+            const chosen = items[idx];
+            if (chosen) {
+              omniboxInput.value = chosen.action;
+              navigateToInput(chosen.action);
+            }
+          });
+        });
+        sugBox.classList.add('open');
+        syncNativeWebViewVisibility();
+      }
+
+      omniboxInput.addEventListener('input', function () { updateSuggestions(this.value); });
+      omniboxInput.addEventListener('focus', function () {
+        if (this.value.trim()) updateSuggestions(this.value);
+      });
+      omniboxInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          navigateToInput(this.value);
+        } else if (e.key === 'Escape') {
+          closeSuggestions();
+        }
+      });
+      document.getElementById('btn-clear-input').addEventListener('click', function () {
+        omniboxInput.value = '';
+        omniboxInput.focus();
+        closeSuggestions();
+      });
+      document.getElementById('btn-go').addEventListener('click', function () {
+        navigateToInput(omniboxInput.value);
+      });
+      document.getElementById('btn-voice').addEventListener('click', function () { startVoiceSearch(); });
+      document.getElementById('btn-visual').addEventListener('click', function () { openModal('modal-visual'); });
+
+      // ================================================================
+      // 16. RENDER FUNCTIONS
+      // ================================================================
+      function renderChrome() {
+        const tab = getActiveTab();
+        const isHome = !tab || !tab.url || tab.url === 'flash://home';
+        document.getElementById('home-view').style.display = isHome ? 'flex' : 'none';
+        document.getElementById('viewport-slot').classList.toggle('active', !isHome);
+
+        if (document.activeElement !== omniboxInput) {
+          omniboxInput.value = isHome ? '' : tab.url;
+          document.getElementById('btn-clear-input').style.display = (!isHome && tab.url) ? 'inline-flex' : 'none';
+        }
+
+        // Mode pill
+        const modePill = document.getElementById('pill-mode');
+        if (state.settings.weakNetwork) {
+          modePill.textContent = '📶 WEAK NET';
+          modePill.className = 'pill warn';
+        } else if (state.settings.speedMode === 'extreme') {
+          modePill.textContent = '🚀 EXTREME';
+          modePill.className = 'pill purple';
+        } else if (state.settings.dataSaver) {
+          modePill.textContent = '📉 DATA SAVER';
+          modePill.className = 'pill accent';
+        } else {
+          modePill.textContent = '⚡ FAST MODE';
+          modePill.className = 'pill accent';
+        }
+
+        // Adblock pill
+        const adPill = document.getElementById('pill-adblock');
+        adPill.textContent = state.settings.adBlockEnabled ? ('🛡️ محجوب: ' + state.totalBlocked) : '🛡️ مانع الإعلانات متوقف';
+
+        // Load images quick button
+        const deferring = state.settings.weakNetwork || state.settings.dataSaver || state.settings.speedMode === 'extreme';
+        document.getElementById('pill-load-images').style.display = (!isHome && deferring && FlashEngine) ? 'inline-flex' : 'none';
+        document.getElementById('pill-incognito').style.display = (tab && tab.incognito) ? 'inline-flex' : 'none';
+
+        // Progress bar
+        const bar = document.getElementById('load-progress-bar');
+        if (tab && tab.loading) {
+          bar.style.opacity = '1';
+          bar.style.width = Math.max(12, tab.progress || 20) + '%';
+        } else {
+          bar.style.width = '100%';
+          bar.style.opacity = '0';
+        }
+
+        // Nav controls
+        document.getElementById('nav-back').disabled = isHome;
+        document.getElementById('nav-forward').disabled = !(tab && tab.canGoForward);
+        document.getElementById('nav-bookmark').classList.toggle('active', !isHome && isUrlBookmarked(tab.url));
+        document.getElementById('tabs-badge').textContent = String(state.tabs.length);
+      }
+
+      function renderHomeControls() {
+        const vBar = document.getElementById('verticals-bar');
+        const lang = state.settings.lang === 'en' ? 'en' : 'ar';
+        vBar.innerHTML = VERTICALS.map(function (v) {
+          const sel = state.settings.vertical === v.id ? ' selected' : '';
+          return '<button class="chip' + sel + '" onclick="selectVertical(\'' + v.id + '\')">' + v[lang] + '</button>';
+        }).join('');
+
+        const eBar = document.getElementById('engines-bar');
+        eBar.innerHTML = Object.keys(SEARCH_ENGINES).map(function (key) {
+          const sel = state.settings.defaultEngine === key ? ' selected' : '';
+          return '<button class="chip' + sel + '" onclick="selectEngine(\'' + key + '\')">' + SEARCH_ENGINES[key].name + '</button>';
+        }).join('');
+        document.getElementById('active-engine-label').textContent = (SEARCH_ENGINES[state.settings.defaultEngine] || SEARCH_ENGINES.google).name;
+      }
+
+      window.selectVertical = function (v) {
+        state.settings.vertical = v;
+        saveJSON('flash_settings', state.settings);
+        renderHomeControls();
+      };
+
+      window.selectEngine = function (eng) {
+        state.settings.defaultEngine = eng;
+        saveJSON('flash_settings', state.settings);
+        renderHomeControls();
+        showToast('محرك البحث النشط: ' + SEARCH_ENGINES[eng].name);
+      };
+
+      function renderHomeModes() {
+        document.getElementById('card-mode-fast').classList.toggle('active', state.settings.speedMode === 'fast');
+        document.getElementById('card-mode-extreme').classList.toggle('active', state.settings.speedMode === 'extreme');
+        document.getElementById('card-mode-saver').classList.toggle('active', !!state.settings.dataSaver);
+        document.getElementById('card-mode-weak').classList.toggle('active', !!state.settings.weakNetwork);
+        document.getElementById('badge-fast').textContent = state.settings.speedMode === 'fast' ? '✓' : '';
+        document.getElementById('badge-extreme').textContent = state.settings.speedMode === 'extreme' ? '✓' : '';
+        document.getElementById('badge-saver').textContent = state.settings.dataSaver ? 'ON' : 'OFF';
+        document.getElementById('badge-weak').textContent = state.settings.weakNetwork ? 'ON' : 'OFF';
+      }
+
+      function renderHomeShortcuts() {
+        const favGrid = document.getElementById('home-favorites-grid');
+        const colors = ['#0284C7', '#7C3AED', '#059669', '#D97706', '#E11D48', '#2563EB', '#9333EA', '#0891B2'];
+        favGrid.innerHTML = state.bookmarks.slice(0, 8).map(function (b, idx) {
+          const letter = (b.title || getHostLabel(b.url)).charAt(0).toUpperCase();
+          return '<button class="site-tile" onclick="openUrlFromHome(\'' + escapeHtml(b.url) + '\')">' +
+            '<div class="site-avatar" style="background:' + colors[idx % colors.length] + '">' + escapeHtml(letter) + '</div>' +
+            '<span class="site-label">' + escapeHtml(b.title) + '</span></button>';
+        }).join('');
+
+        const topGrid = document.getElementById('home-topsites-grid');
+        const topList = Object.keys(state.visitCounts)
+          .map(function (u) { return { url: u, title: state.visitCounts[u].title, count: state.visitCounts[u].count }; })
+          .sort(function (a, b) { return b.count - a.count; })
+          .slice(0, 4);
+        topGrid.innerHTML = topList.map(function (item, idx) {
+          const letter = (item.title || getHostLabel(item.url)).charAt(0).toUpperCase();
+          return '<button class="site-tile" onclick="openUrlFromHome(\'' + escapeHtml(item.url) + '\')">' +
+            '<div class="site-avatar" style="background:' + colors[(idx + 3) % colors.length] + '">' + escapeHtml(letter) + '</div>' +
+            '<span class="site-label">' + escapeHtml(item.title) + '</span></button>';
+        }).join('');
+      }
+
+      window.openUrlFromHome = function (url) {
+        navigateToInput(url);
+      };
+
+      function renderTabsModal() {
+        document.getElementById('tabs-modal-count').textContent = String(state.tabs.length);
+        document.getElementById('btn-restore-tab').disabled = state.closedTabs.length === 0;
+        const list = document.getElementById('tabs-list');
+        list.innerHTML = state.tabs.map(function (t) {
+          const active = t.id === state.activeTabId;
+          return '<div class="list-item" style="' + (active ? 'border-color:var(--accent-blue);' : '') + '">' +
+            '<div class="row-between">' +
+            '<div style="flex:1;min-width:0;cursor:pointer" onclick="switchToTab(\'' + t.id + '\'); closeModal(\'modal-tabs\');">' +
+            '<div class="list-title">' + (t.incognito ? '🕶️ ' : '⚡ ') + escapeHtml(t.title || 'تبويب') + (active ? ' (نشط)' : '') + '</div>' +
+            '<div class="list-sub">' + escapeHtml(t.url) + '</div>' +
+            '</div>' +
+            '<button class="icon-btn" onclick="closeTabById(\'' + t.id + '\')">✕</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      function renderDownloadsModal() {
+        const list = document.getElementById('downloads-list');
+        if (!state.downloads.length) {
+          list.innerHTML = '<div class="muted-empty">لا توجد تنزيلات حالياً. عند تنزيل أي ملف من المواقع أو عبر الرابط أعلاه سيظهر هنا مع السرعة ونسبة التقدم.</div>';
+          return;
+        }
+        list.innerHTML = state.downloads.map(function (d) {
+          const statusAr = {
+            downloading: 'جارٍ التنزيل...',
+            paused: 'متوقف مؤقتاً',
+            completed: 'اكتمل التنزيل ✓',
+            error: 'خطأ: ' + (d.error || 'فشل التنزيل'),
+            cancelled: 'ملغي'
+          }[d.status] || d.status;
+          const speedStr = d.status === 'downloading' && d.speedBps > 0 ? (' • ' + formatBytes(d.speedBps) + '/ث') : '';
+          const sizeStr = formatBytes(d.downloadedBytes) + (d.totalBytes > 0 ? (' / ' + formatBytes(d.totalBytes)) : '');
+          return '<div class="list-item">' +
+            '<div class="row-between"><div class="list-title">' + escapeHtml(d.filename) + '</div><span class="pill accent">' + (d.percent || 0) + '%</span></div>' +
+            '<div class="dl-bar"><div class="dl-bar-fill" style="width:' + (d.percent || 0) + '%"></div></div>' +
+            '<div class="list-sub">' + escapeHtml(statusAr) + ' • ' + sizeStr + speedStr + (d.resumable ? ' • يدعم الاستئناف' : '') + '</div>' +
+            '<div class="row" style="flex-wrap:wrap">' +
+            (d.status === 'downloading' ? '<button class="btn sm" onclick="pauseDownloadTask(\'' + d.id + '\')">⏸️ إيقاف مؤقت</button>' : '') +
+            ((d.status === 'paused' || d.status === 'error') ? '<button class="btn sm primary" onclick="resumeDownloadTask(\'' + d.id + '\')">▶️ استئناف</button>' : '') +
+            (d.status === 'completed' ? '<button class="btn sm ok" onclick="openCompletedDownload(\'' + d.id + '\')">📦 حفظ / مشاركة</button>' : '') +
+            '<button class="btn sm danger" onclick="cancelDownloadTask(\'' + d.id + '\')">حذف</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      window.renderBookmarksModal = function () {
+        const folders = ['الكل', 'عام', 'أخبار', 'تعليم', 'ترفيه', 'عمل'];
+        document.getElementById('bm-folder-chips').innerHTML = folders.map(function (f) {
+          const sel = state.activeBookmarkFolder === f ? ' selected' : '';
+          return '<button class="chip' + sel + '" onclick="setBmFolder(\'' + f + '\')">' + f + '</button>';
+        }).join('');
+
+        const q = (document.getElementById('bm-search').value || '').trim().toLowerCase();
+        const filtered = state.bookmarks.filter(function (b) {
+          const matchFolder = state.activeBookmarkFolder === 'الكل' || b.folder === state.activeBookmarkFolder;
+          const matchQ = !q || b.title.toLowerCase().includes(q) || b.url.toLowerCase().includes(q);
+          return matchFolder && matchQ;
+        });
+        const list = document.getElementById('bookmarks-list');
+        if (!filtered.length) {
+          list.innerHTML = '<div class="muted-empty">لا توجد مواقع مفضلة مطابقة.</div>';
+          return;
+        }
+        list.innerHTML = filtered.map(function (b) {
+          return '<div class="list-item"><div class="row-between">' +
+            '<div style="flex:1;min-width:0;cursor:pointer" onclick="closeModal(\'modal-bookmarks\'); navigateToInput(\'' + escapeHtml(b.url) + '\')">' +
+            '<div class="list-title">' + escapeHtml(b.title) + ' <span class="pill" style="font-size:10px">' + escapeHtml(b.folder || 'عام') + '</span></div>' +
+            '<div class="list-sub">' + escapeHtml(b.url) + '</div></div>' +
+            '<button class="btn sm danger" onclick="deleteBookmark(\'' + b.id + '\')">حذف</button>' +
+            '</div></div>';
+        }).join('');
+      };
+
+      window.setBmFolder = function (f) {
+        state.activeBookmarkFolder = f;
+        renderBookmarksModal();
+      };
+
+      window.renderHistoryModal = function () {
+        const q = (document.getElementById('history-search').value || '').trim().toLowerCase();
+        const filtered = state.history.filter(function (h) {
+          return !q || (h.title || '').toLowerCase().includes(q) || (h.url || '').toLowerCase().includes(q);
+        });
+        const list = document.getElementById('history-list');
+        if (!filtered.length) {
+          list.innerHTML = '<div class="muted-empty">سجل التصفح فارغ.</div>';
+          return;
+        }
+        list.innerHTML = filtered.slice(0, 80).map(function (h) {
+          const dateStr = new Date(h.ts).toLocaleString('ar', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+          return '<div class="list-item"><div class="row-between">' +
+            '<div style="flex:1;min-width:0;cursor:pointer" onclick="closeModal(\'modal-history\'); navigateToInput(\'' + escapeHtml(h.url) + '\')">' +
+            '<div class="list-title">' + (h.type === 'search' ? '🔎 ' : '🌐 ') + escapeHtml(h.title) + '</div>' +
+            '<div class="list-sub">' + escapeHtml(h.url) + ' • ' + dateStr + '</div></div>' +
+            '<button class="icon-btn" onclick="deleteHistoryItem(\'' + h.id + '\')">✕</button>' +
+            '</div></div>';
+        }).join('');
+      };
+
+      async function renderOfflineModal() {
+        const pages = await OfflineDB.getAll();
+        const list = document.getElementById('offline-pages-list');
+        if (!pages.length) {
+          list.innerHTML = '<div class="muted-empty">لم تحفظ أي صفحات للقراءة دون إنترنت بعد.</div>';
+          return;
+        }
+        list.innerHTML = pages.map(function (p) {
+          return '<div class="list-item">' +
+            '<div class="list-title">' + escapeHtml(p.title) + '</div>' +
+            '<div class="list-sub">' + escapeHtml(p.url) + ' • ' + formatBytes(p.size) + '</div>' +
+            '<div class="row">' +
+            '<button class="btn sm primary" onclick="openOfflinePage(\'' + p.id + '\')">📖 قراءة دون إنترنت</button>' +
+            '<button class="btn sm danger" onclick="deleteOfflinePage(\'' + p.id + '\')">حذف</button>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      async function renderSettingsModal() {
+        const engSel = document.getElementById('set-engine');
+        engSel.innerHTML = Object.keys(SEARCH_ENGINES).map(function (k) {
+          return '<option value="' + k + '">' + SEARCH_ENGINES[k].name + '</option>';
+        }).join('');
+        engSel.value = state.settings.defaultEngine;
+        document.getElementById('set-lang').value = state.settings.lang;
+        document.getElementById('set-theme').value = state.settings.theme;
+        document.getElementById('set-speed').value = state.settings.speedMode;
+        document.getElementById('set-datasaver').checked = !!state.settings.dataSaver;
+        document.getElementById('set-weaknet').checked = !!state.settings.weakNetwork;
+        document.getElementById('set-suggestions').checked = !!state.settings.liveSuggestions;
+        document.getElementById('set-adblock').checked = !!state.settings.adBlockEnabled;
+        document.getElementById('set-3p-cookies').checked = !!state.settings.blockThirdPartyCookies;
+        document.getElementById('set-dnt').checked = !!state.settings.doNotTrack;
+        document.getElementById('set-https').checked = !!state.settings.httpsOnly;
+        document.getElementById('set-geo').checked = !!state.settings.allowLocation;
+        document.getElementById('set-media').checked = !!state.settings.allowMediaPerms;
+        document.getElementById('set-maxtabs').value = String(state.settings.maxLiveTabs || 6);
+        document.getElementById('set-autoresume').checked = !!state.settings.autoResumeDownloads;
+        document.getElementById('blocklist-count').textContent = String(state.blocklist.length);
+
+        const memEl = document.getElementById('memory-stats-text');
+        if (FlashEngine) {
+          try {
+            const st = await FlashEngine.getMemoryStats();
+            memEl.textContent = 'التبويبات النشطة في الذاكرة: ' + st.liveWebViews + '/' + st.maxLiveTabs +
+              ' • ذاكرة التطبيق: ' + st.usedHeapMB + 'MB / ' + st.maxHeapMB + 'MB • نطاقات الحجب: ' + st.blocklistSize;
+          } catch (_) {
+            memEl.textContent = 'عدد التبويبات المفتوحة: ' + state.tabs.length;
+          }
+        } else {
+          memEl.textContent = 'وضع المتصفح (معاينة الويب) • التبويبات: ' + state.tabs.length + ' • نطاقات الحجب: ' + state.blocklist.length;
+        }
+      }
+
+      // ================================================================
+      // 17. NETWORK STATUS MONITOR
+      // ================================================================
+      function updateNetworkUI() {
+        const pill = document.getElementById('pill-network');
+        const txt = document.getElementById('net-text');
+        const alertBox = document.getElementById('network-alert');
+        const alertTitle = document.getElementById('network-alert-title');
+        const alertSub = document.getElementById('network-alert-sub');
+
+        if (!navigator.onLine) {
+          pill.className = 'pill danger';
+          txt.textContent = 'غير متصل';
+          alertBox.style.display = 'block';
+          alertTitle.textContent = 'لا يوجد اتصال بالإنترنت';
+          alertSub.textContent = 'يمكنك تصفح الصفحات المحفوظة دون إنترنت الآن.';
+          return;
+        }
+
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const eff = conn && conn.effectiveType ? conn.effectiveType : '';
+        if (eff === 'slow-2g' || eff === '2g' || eff === '3g') {
+          pill.className = 'pill warn';
+          txt.textContent = 'اتصال ضعيف (' + eff.toUpperCase() + ')';
+          if (!state.settings.weakNetwork) {
+            alertBox.style.display = 'block';
+            alertTitle.textContent = 'تم رصد شبكة ضعيفة (' + eff.toUpperCase() + ')';
+            alertSub.textContent = 'ننصح بتفعيل وضع الإنترنت الضعيف لتحميل النصوص أولاً وتقليل استهلاك البيانات.';
+          } else {
+            alertBox.style.display = 'none';
+          }
+        } else {
+          pill.className = 'pill ok';
+          txt.textContent = eff ? ('متصل (' + eff.toUpperCase() + ')') : 'متصل';
+          alertBox.style.display = 'none';
+        }
+      }
+
+      window.addEventListener('online', updateNetworkUI);
+      window.addEventListener('offline', updateNetworkUI);
+      if (navigator.connection && navigator.connection.addEventListener) {
+        navigator.connection.addEventListener('change', updateNetworkUI);
+      }
+
+      // ================================================================
+      // 18. NATIVE FLASHENGINE EVENT LISTENERS
+      // ================================================================
+      function bindNativeEvents() {
+        if (!FlashEngine || !FlashEngine.addListener) return;
+
+        FlashEngine.addListener('pageStarted', function (ev) {
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (!tab) return;
+          tab.url = ev.url || tab.url;
+          tab.loading = true;
+          tab.progress = 20;
+          if (tab.id === state.activeTabId) {
+            document.getElementById('page-error-box').classList.remove('open');
+            renderChrome();
+          }
+        });
+
+        FlashEngine.addListener('progressChanged', function (ev) {
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (!tab) return;
+          tab.progress = ev.progress || 0;
+          tab.loading = tab.progress < 100;
+          if (tab.id === state.activeTabId) renderChrome();
+        });
+
+        FlashEngine.addListener('titleChanged', function (ev) {
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (!tab) return;
+          if (ev.title) tab.title = ev.title;
+        });
+
+        FlashEngine.addListener('pageFinished', function (ev) {
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (!tab) return;
+          tab.url = ev.url || tab.url;
+          tab.title = ev.title || getHostLabel(tab.url);
+          tab.canGoBack = !!ev.canGoBack;
+          tab.canGoForward = !!ev.canGoForward;
+          tab.loading = false;
+          tab.progress = 100;
+          tab.blockedCount = ev.blockedCount || tab.blockedCount;
+          recordHistory(tab.url, tab.title, 'visit', '');
+          if (tab.id === state.activeTabId) renderChrome();
+        });
+
+        FlashEngine.addListener('pageError', function (ev) {
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (tab) {
+            tab.loading = false;
+            tab.progress = 0;
+          }
+          if (ev.tabId === state.activeTabId) {
+            renderChrome();
+            showPageError('تعذر تحميل الصفحة (' + (ev.errorCode || '') + ')', (ev.description || 'خطأ في الاتصال') + ' — ' + (ev.url || ''));
+          }
+        });
+
+        FlashEngine.addListener('adBlocked', function (ev) {
+          state.totalBlocked += 1;
+          const tab = state.tabs.find(function (t) { return t.id === ev.tabId; });
+          if (tab) tab.blockedCount = ev.blockedCount || (tab.blockedCount + 1);
+          if (ev.tabId === state.activeTabId) {
+            document.getElementById('pill-adblock').textContent = '🛡️ محجوب: ' + state.totalBlocked;
+          }
+        });
+
+        FlashEngine.addListener('downloadRequested', function (ev) {
+          if (ev && ev.url) {
+            enqueueDownload(ev.url, ev.filename || '', ev.mimeType || 'application/octet-stream');
+          }
+        });
+
+        FlashEngine.addListener('downloadProgress', function (ev) {
+          const item = state.downloads.find(function (d) { return d.id === ev.id; });
+          if (!item) return;
+          item.status = ev.status || item.status;
+          item.downloadedBytes = ev.downloadedBytes || 0;
+          item.totalBytes = ev.totalBytes != null ? ev.totalBytes : item.totalBytes;
+          item.speedBps = ev.speedBps || 0;
+          item.percent = ev.percent || 0;
+          item.resumable = !!ev.resumable;
+          if (ev.filename) item.filename = ev.filename;
+          if (ev.mimeType) item.mimeType = ev.mimeType;
+          if (ev.error) item.error = ev.error;
+          persistDownloads();
+          if (state.openModals.has('modal-downloads')) renderDownloadsModal();
+          if (item.status === 'completed') {
+            showToast('اكتمل التنزيل: ' + item.filename);
+            openFileReadyModal({
+              sourceType: 'nativeDownload',
+              downloadId: item.id,
+              filename: item.filename,
+              size: item.downloadedBytes || item.totalBytes || 0,
+              mimeType: item.mimeType || 'application/octet-stream'
+            });
+          }
+        });
+
+        FlashEngine.addListener('hardwareBackOnRoot', function () {
+          goHomeTab();
+        });
+      }
+
+      // ================================================================
+      // 19. BOOTSTRAP
+      // ================================================================
+      function init() {
+        applyThemeAndLang();
+        renderHomeControls();
+        renderHomeModes();
+        renderHomeShortcuts();
+        updateNetworkUI();
+        bindNativeEvents();
+        syncNativeConfig();
+        persistDownloads();
+        createNewTab(false);
+
+        setTimeout(function () {
+          hideSplash();
+          syncNativeWebViewVisibility();
+        }, 950);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
