@@ -1060,4 +1060,286 @@ jobs:
                               StringBuilder sb = new StringBuilder();
                               String line;
                               while ((line = br.readLine()) != null) {
-                                  sb.a
+                                  sb.append(line);
+                              }
+                              br.close();
+                              JSONArray root = new JSONArray(sb.toString());
+                              if (root.length() >= 2) {
+                                  JSONArray items = root.getJSONArray(1);
+                                  for (int i = 0; i < Math.min(items.length(), 8); i++) {
+                                      list.put(items.getString(i));
+                                  }
+                              }
+                          }
+                      } catch (Exception ignored) {
+                      } finally {
+                          if (conn != null) conn.disconnect();
+                      }
+                      JSObject res = new JSObject();
+                      res.put("suggestions", list);
+                      call.resolve(res);
+                  });
+              }
+
+              @PluginMethod
+              public void startVoiceSearch(PluginCall call) {
+                  String lang = call.getString("lang", "ar-SA");
+                  try {
+                      Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                      intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "FLASH Browser - تحدث للبحث");
+                      startActivityForResult(call, intent, "handleVoiceResult");
+                  } catch (Exception e) {
+                      call.reject("خدمة البحث الصوتي غير متوفرة على هذا الجهاز: " + e.getMessage());
+                  }
+              }
+
+              @ActivityCallback
+              private void handleVoiceResult(PluginCall call, ActivityResult result) {
+                  if (call == null) return;
+                  if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                      ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                      String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                      JSObject res = new JSObject();
+                      res.put("text", spoken);
+                      call.resolve(res);
+                  } else {
+                      call.reject("تم إلغاء البحث الصوتي");
+                  }
+              }
+
+              @PluginMethod
+              public void startDownload(PluginCall call) {
+                  String id = call.getString("id", "dl-" + System.currentTimeMillis());
+                  String urlStr = call.getString("url", "").trim();
+                  String requestedName = call.getString("filename", "");
+                  boolean resume = Boolean.TRUE.equals(call.getBoolean("resume", false));
+
+                  if (urlStr.isEmpty()) {
+                      call.reject("رابط التنزيل فارغ");
+                      return;
+                  }
+
+                  File dlDir = new File(getContext().getCacheDir(), "flash_downloads");
+                  if (!dlDir.exists()) {
+                      dlDir.mkdirs();
+                  }
+                  String safeName = (requestedName != null && !requestedName.trim().isEmpty())
+                      ? requestedName.replaceAll("[^a-zA-Z0-9._\\-\\u0600-\\u06FF]", "_")
+                      : URLUtil.guessFileName(urlStr, null, null);
+                  if (safeName.isEmpty()) safeName = "flash_file_" + System.currentTimeMillis();
+                  File targetFile = new File(dlDir, id + "_" + safeName);
+
+                  DownloadTaskState task = new DownloadTaskState(id, urlStr, safeName, targetFile);
+                  downloadTasks.put(id, task);
+
+                  JSObject initial = new JSObject();
+                  initial.put("id", id);
+                  initial.put("filename", safeName);
+                  initial.put("started", true);
+                  call.resolve(initial);
+
+                  executor.execute(() -> {
+                      HttpURLConnection conn = null;
+                      InputStream in = null;
+                      FileOutputStream out = null;
+                      try {
+                          long existingLen = (resume && targetFile.exists()) ? targetFile.length() : 0L;
+                          URL url = new URL(urlStr);
+                          conn = (HttpURLConnection) url.openConnection();
+                          conn.setConnectTimeout(15000);
+                          conn.setReadTimeout(20000);
+                          conn.setInstanceFollowRedirects(true);
+                          conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
+                          if (existingLen > 0) {
+                              conn.setRequestProperty("Range", "bytes=" + existingLen + "-");
+                          }
+                          int code = conn.getResponseCode();
+                          boolean isPartial = (code == HttpURLConnection.HTTP_PARTIAL);
+                          if (code != HttpURLConnection.HTTP_OK && !isPartial) {
+                              emitDownloadState(task, "error", existingLen, -1, 0, false, "HTTP " + code);
+                              return;
+                          }
+                          String acceptRanges = conn.getHeaderField("Accept-Ranges");
+                          boolean resumable = isPartial || (acceptRanges != null && acceptRanges.toLowerCase(Locale.US).contains("bytes"));
+                          String ct = conn.getContentType();
+                          if (ct != null && !ct.isEmpty()) {
+                              task.mimeType = ct.split(";")[0].trim();
+                          }
+
+                          long contentLen = -1L;
+                          String clHeader = conn.getHeaderField("Content-Length");
+                          if (clHeader != null) {
+                              try { contentLen = Long.parseLong(clHeader.trim()); } catch (Exception ignored) {}
+                          }
+                          long totalBytes = isPartial ? (contentLen > 0 ? existingLen + contentLen : -1) : contentLen;
+                          long downloaded = isPartial ? existingLen : 0L;
+
+                          out = new FileOutputStream(targetFile, isPartial);
+                          in = conn.getInputStream();
+
+                          byte[] buffer = new byte[16384];
+                          int read;
+                          long lastEmit = System.currentTimeMillis();
+                          long bytesSinceLast = 0;
+
+                          emitDownloadState(task, "downloading", downloaded, totalBytes, 0, resumable, null);
+
+                          while ((read = in.read(buffer)) != -1) {
+                              if (task.cancelled.get()) {
+                                  out.close();
+                                  targetFile.delete();
+                                  emitDownloadState(task, "cancelled", 0, totalBytes, 0, resumable, null);
+                                  return;
+                              }
+                              if (task.paused.get()) {
+                                  out.flush();
+                                  emitDownloadState(task, "paused", downloaded, totalBytes, 0, resumable, null);
+                                  return;
+                              }
+                              out.write(buffer, 0, read);
+                              downloaded += read;
+                              bytesSinceLast += read;
+                              long now = System.currentTimeMillis();
+                              if (now - lastEmit >= 350) {
+                                  long elapsed = Math.max(1, now - lastEmit);
+                                  long speedBps = (bytesSinceLast * 1000L) / elapsed;
+                                  emitDownloadState(task, "downloading", downloaded, totalBytes, speedBps, resumable, null);
+                                  lastEmit = now;
+                                  bytesSinceLast = 0;
+                              }
+                          }
+                          out.flush();
+                          emitDownloadState(task, "completed", downloaded, downloaded, 0, resumable, null);
+                      } catch (Exception e) {
+                          emitDownloadState(task, "error", targetFile.exists() ? targetFile.length() : 0, -1, 0, false, e.getMessage());
+                      } finally {
+                          try { if (in != null) in.close(); } catch (Exception ignored) {}
+                          try { if (out != null) out.close(); } catch (Exception ignored) {}
+                          if (conn != null) conn.disconnect();
+                      }
+                  });
+              }
+
+              private void emitDownloadState(DownloadTaskState task, String status, long downloaded, long total, long speedBps, boolean resumable, String error) {
+                  JSObject ev = new JSObject();
+                  ev.put("id", task.id);
+                  ev.put("filename", task.filename);
+                  ev.put("mimeType", task.mimeType);
+                  ev.put("status", status);
+                  ev.put("downloadedBytes", downloaded);
+                  ev.put("totalBytes", total);
+                  ev.put("speedBps", speedBps);
+                  int pct = (total > 0) ? (int) Math.min(100, (downloaded * 100L) / total) : ("completed".equals(status) ? 100 : 0);
+                  ev.put("percent", pct);
+                  ev.put("resumable", resumable);
+                  if (error != null) ev.put("error", error);
+                  notifyListeners("downloadProgress", ev);
+              }
+
+              @PluginMethod
+              public void pauseDownload(PluginCall call) {
+                  String id = call.getString("id", "");
+                  DownloadTaskState task = downloadTasks.get(id);
+                  if (task != null) {
+                      task.paused.set(true);
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void cancelDownload(PluginCall call) {
+                  String id = call.getString("id", "");
+                  DownloadTaskState task = downloadTasks.remove(id);
+                  if (task != null) {
+                      task.cancelled.set(true);
+                      if (task.file.exists()) {
+                          task.file.delete();
+                      }
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void readDownloadedChunk(PluginCall call) {
+                  String id = call.getString("id", "");
+                  Double offsetDouble = call.getDouble("offset", 0.0);
+                  long offset = offsetDouble != null ? offsetDouble.longValue() : 0L;
+                  int length = call.getInt("length", 1572864);
+                  DownloadTaskState task = downloadTasks.get(id);
+                  if (task == null || !task.file.exists()) {
+                      call.reject("الملف غير موجود في ذاكرة التنزيلات المؤقتة");
+                      return;
+                  }
+                  executor.execute(() -> {
+                      try (RandomAccessFile raf = new RandomAccessFile(task.file, "r")) {
+                          long total = raf.length();
+                          if (offset >= total) {
+                              JSObject res = new JSObject();
+                              res.put("base64", "");
+                              res.put("bytesRead", 0);
+                              res.put("totalBytes", total);
+                              res.put("eof", true);
+                              call.resolve(res);
+                              return;
+                          }
+                          raf.seek(offset);
+                          int toRead = (int) Math.min(length, total - offset);
+                          byte[] buf = new byte[toRead];
+                          int read = raf.read(buf);
+                          String b64 = (read > 0) ? Base64.encodeToString(buf, 0, read, Base64.NO_WRAP) : "";
+                          JSObject res = new JSObject();
+                          res.put("base64", b64);
+                          res.put("bytesRead", Math.max(0, read));
+                          res.put("totalBytes", total);
+                          res.put("eof", (offset + Math.max(0, read)) >= total);
+                          res.put("filename", task.filename);
+                          res.put("mimeType", task.mimeType);
+                          call.resolve(res);
+                      } catch (Exception e) {
+                          call.reject("فشل قراءة الملف: " + e.getMessage());
+                      }
+                  });
+              }
+          }
+          FLASH_ENGINE_EOF
+          python3 - << 'MANIFEST_PY'
+          import pathlib
+          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          txt = p.read_text(encoding="utf-8")
+          if 'android:usesCleartextTraffic="true"' not in txt:
+              txt = txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+          if "android.permission.ACCESS_NETWORK_STATE" not in txt:
+              txt = txt.replace(
+                  '<uses-permission android:name="android.permission.INTERNET" />',
+                  '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+                  1
+              )
+          p.write_text(txt, encoding="utf-8")
+          MANIFEST_PY
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Copy APK to ASCII filename
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk FLASH-Browser.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLASH-Browser-APK
+          path: FLASH-Browser.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: FLASH Browser build-${{ github.run_number }}
+          body: |
+            إصدار تلقائي لتطبيق **FLASH Browser (متصفح البرق)** — THE WEB. AT LIGHT SPEED.
+            ملف التثبيت للأندرويد: `FLASH-Browser.apk`
+          files: FLASH-Browser.apk
